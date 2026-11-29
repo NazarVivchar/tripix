@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmButtonImports } from '@tripix/ui-buttons';
 import { Theme } from './theme';
 
 @Component({

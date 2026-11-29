@@ -1,5 +1,5 @@
 {
-  "componentsPath": "libs/shared/ui",
+  "componentsPath": "libs/spartan",
   "buildable": false,
   "generateAs": "library",
   "importAlias": "@spartan-ng/helm",

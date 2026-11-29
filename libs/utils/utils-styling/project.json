@@ -1,0 +1,10 @@
+{
+  "name": "utils-styling",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/utils/utils-styling/src",
+  "prefix": "hlm",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:util"],
+  "// targets": "to see all targets run: nx show project utils-styling --web",
+  "targets": {}
+}

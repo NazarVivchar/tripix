@@ -17,7 +17,7 @@ import {
  * @example
  * ```ts
  * // app.config.ts
- * import { provideSpartanHlm } from '@spartan-ng/helm/utils';
+ * import { provideSpartanHlm } from '@tripix/utils-styling';
  *
  * export const appConfig: ApplicationConfig = {
  *   providers: [
