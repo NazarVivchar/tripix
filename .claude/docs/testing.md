@@ -23,7 +23,7 @@ Goal: real regression protection on what matters, with minimal token spend. Trip
 ## Summary
 
 | Layer                       | Amount              | Cost                   |
-|-----------------------------|---------------------|------------------------|
+| --------------------------- | ------------------- | ---------------------- |
 | Unit (logic)                | As needed per story | Low                    |
 | WebMCP tool tests           | One per tool        | Low                    |
 | Playwright e2e              | 2-4 critical flows  | Medium once, then free |
@@ -31,5 +31,5 @@ Goal: real regression protection on what matters, with minimal token spend. Trip
 
 ## References
 
-- Story format for Plane work items: `docs/story-template.md`
-- Testing rules and token-saving defaults: `docs/testing.md`
+- Story format for Plane work items: `.claude/docs/story-template.md`
+- Testing rules and token-saving defaults: `.claude/docs/testing.md`

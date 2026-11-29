@@ -26,4 +26,4 @@
 
 Work items are delivered through the Plane-driven workflow described in `.claude/WORKFLOW.md`. Start it with `/work <WORK-ITEM-ID>`. Agents never merge PRs and never push to `main` or `develop`.
 
-Story format for Plane work items: `docs/story-template.md`. Testing rules and token-saving defaults: `docs/testing.md`.
+Story format for Plane work items: `.claude/docs/story-template.md`. Testing rules and token-saving defaults: `.claude/docs/testing.md`.
