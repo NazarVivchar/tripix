@@ -1,28 +1,5 @@
 import nx from '@nx/eslint-plugin';
 
-const moduleBoundaryOptions = {
-  enforceBuildableLibDependency: true,
-  allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
-  depConstraints: [
-    {
-      sourceTag: 'type:app',
-      onlyDependOnLibsWithTags: ['type:ui'],
-    },
-    {
-      sourceTag: 'type:ui',
-      onlyDependOnLibsWithTags: ['type:ui'],
-    },
-    {
-      sourceTag: 'scope:shared',
-      onlyDependOnLibsWithTags: ['scope:shared'],
-    },
-    {
-      sourceTag: 'type:data',
-      onlyDependOnLibsWithTags: ['type:data'],
-    },
-  ],
-};
-
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
@@ -37,7 +14,53 @@ export default [
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
     rules: {
-      '@nx/enforce-module-boundaries': ['error', moduleBoundaryOptions],
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          enforceBuildableLibDependency: true,
+          allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
+          depConstraints: [
+            {
+              sourceTag: 'type:app',
+              onlyDependOnLibsWithTags: [
+                'type:feature',
+                'type:ui',
+                'type:data-access',
+                'type:util',
+              ],
+            },
+            {
+              sourceTag: 'type:feature',
+              onlyDependOnLibsWithTags: [
+                'type:feature',
+                'type:ui',
+                'type:data-access',
+                'type:util',
+              ],
+            },
+            {
+              sourceTag: 'type:ui',
+              onlyDependOnLibsWithTags: ['type:ui', 'type:util'],
+            },
+            {
+              sourceTag: 'type:data-access',
+              onlyDependOnLibsWithTags: ['type:data-access', 'type:util'],
+            },
+            {
+              sourceTag: 'type:util',
+              onlyDependOnLibsWithTags: ['type:util'],
+            },
+            {
+              sourceTag: 'scope:shared',
+              onlyDependOnLibsWithTags: ['scope:shared'],
+            },
+            {
+              sourceTag: 'scope:tripix',
+              onlyDependOnLibsWithTags: ['scope:tripix', 'scope:shared'],
+            },
+          ],
+        },
+      ],
     },
   },
   {
@@ -53,17 +76,5 @@ export default [
     ],
     // Override or add rules here
     rules: {},
-  },
-  // The pre-commit hook lints from the repo root, so libs/ui/eslint.config.mjs is
-  // not applied there. Repeat its one needed option: spartan helm code imports
-  // sibling components of the same project through their @spartan-ng/helm aliases.
-  {
-    files: ['libs/ui/**/*.ts'],
-    rules: {
-      '@nx/enforce-module-boundaries': [
-        'error',
-        { ...moduleBoundaryOptions, allowCircularSelfDependency: true },
-      ],
-    },
   },
 ];

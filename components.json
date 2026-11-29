@@ -1,7 +1,7 @@
 {
-  "componentsPath": "libs/ui",
+  "componentsPath": "libs/shared/ui",
   "buildable": false,
-  "generateAs": "entrypoint",
+  "generateAs": "library",
   "importAlias": "@spartan-ng/helm",
   "style": "nova"
 }

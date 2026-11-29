@@ -14,9 +14,8 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "paths": {
-      "@spartan-ng/helm": ["./libs/ui/src/index.ts"],
-      "@spartan-ng/helm/button": ["./libs/ui/button/src/index.ts"],
-      "@spartan-ng/helm/utils": ["./libs/ui/utils/src/index.ts"]
+      "@spartan-ng/helm/utils": ["./libs/shared/util/utils/src/index.ts"],
+      "@spartan-ng/helm/button": ["./libs/shared/ui/button/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
