@@ -59,7 +59,7 @@ After step 0 and once the mode is known: for `full` and `implement`, create `fea
 
 ## C. Review and ship (pre-commit gate; used after B and after D)
 
-- Delegate to `code-review-agent` with the work item id, Figma link (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff.
+- Delegate to `code-review-agent` with the work item id, Figma link (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
 - `CHANGES REQUESTED`: pass the blocking findings to the agent that made the changes (`implementation-agent`, or `testing-agent` for test changes) and review again. Keep a review-round counter; after 2 rounds without `APPROVE`, add the remaining findings as a Plane comment, set `Blocked` and stop.
 - `APPROVE`: commit yourself in small logical commits, following the style in `git log` and including the work item id. The pre-commit hook must pass; never use `--no-verify`. Push the branch.
 - If no PR exists for the branch, open a **draft** PR against `develop` with `gh pr create --draft` (body: work item id and link, what changed and why, how it was tested, open questions, non-blocking suggestions). If one exists, the push updates it.

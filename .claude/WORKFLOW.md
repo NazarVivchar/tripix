@@ -52,6 +52,23 @@ Writes are limited:
 
 No agent creates, deletes or archives anything else, or edits a work item's title, description or labels. The Plane tools combine read and write actions in one tool, so this limit is a rule agents follow, not something tool permissions enforce.
 
+## Tool access
+
+Agent files have no `tools:` list, so every agent inherits the session's tools except those in its `disallowedTools`.
+
+| Blocked for                          | Tools                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| every agent                          | Spawning agents, artifacts, remote triggers, cron, Linear, Google Drive, Claude Docs |
+| code-review, design                  | File editing (`Edit`, `Write`, `NotebookEdit`), Chrome browser                       |
+| design                               | `Bash`                                                                               |
+| code-review, implementation, testing | Figma tools that create or change content, including `use_figma`                     |
+| design                               | The same Figma tools except `use_figma`                                              |
+
+Everything else is limited only by the `Limits` section of each agent file, which is an instruction and not enforced. This includes Plane writes (reading and writing share the same tools) and anything done through `Bash`.
+
+- List full tool names or a whole MCP server. A pattern such as `Bash(git push *)` removes all of `Bash`.
+- The lists name known tools only. A newly connected service or a new write tool is inherited until it is added.
+
 ## Rules for every agent
 
 - Nothing is committed until the code-review agent returns APPROVE; only the orchestrator commits and pushes.
