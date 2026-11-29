@@ -12,6 +12,10 @@ Plane is the source of truth: agents read the story from Plane and write results
 - Branch naming: `feature/<work-item-id-lowercase>/<short-slug>` (e.g. `feature/tripi-12/flight-search`)
 - Retry caps: implementation <-> review loop and implementation <-> testing loop each run at most 2 rounds, then the item is moved to Blocked
 
+## Starting a run
+
+Every run, in every mode and from any branch, starts by checking out `develop` and pulling the latest changes (fast-forward only). The orchestrator does this once, before anything else; subagents stay on the branch they are given. If the working tree is not clean or the pull fails, the run stops without changing the Plane item. Exact steps: section 0 of `.claude/commands/work.md`.
+
 ## Plane states
 
 | State            | Meaning                                                        | Set by       |

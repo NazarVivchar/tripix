@@ -8,6 +8,16 @@ You are the orchestrator for the Tripix agentic workflow. Read `.claude/WORKFLOW
 Arguments: $ARGUMENTS
 (first token = work item id, optional second token = stage override: `design`, `implement` or `test`)
 
+## 0. Start from the latest develop (every mode)
+
+Do this first, before loading the work item, whatever branch the session is on.
+
+1. Make sure the working tree is clean, including untracked files. If it is not, stop and tell the user. Never stash, discard or commit those changes to get past this.
+2. Run `git fetch origin`, `git switch develop` and `git pull --ff-only origin develop`. If any of these fails (e.g. local `develop` has diverged), stop and report the error. Do not reset, rebase or merge to work around it.
+3. Re-read this file (`.claude/commands/work.md`) and `.claude/WORKFLOW.md`. The branch you started on may have had older versions; follow the ones on `develop`.
+
+If this step stops the run, leave the Plane item unchanged. `develop` is checked out only to get the latest changes: never edit or commit on it.
+
 ## 1. Load the item and pick the mode
 
 With the Plane MCP, retrieve the work item (project `TRIPI`) including description, labels, state, links and comments. If it is missing or has no acceptance criteria, stop and tell the user why. Do not guess.
@@ -29,7 +39,7 @@ Then run only the sections that belong to the mode:
 
 ## Branch (modes that touch the repo: full, implement, test)
 
-Make sure the working tree is clean. Fetch. For `full` and `implement`, create `feature/<id-lowercase>/<slug>` from `origin/develop` (reuse it if it exists). For `test` with a PR number or PR link on the item, check out that PR's branch; for `test` without a PR, create `feature/<id-lowercase>/<slug>` from `origin/develop`. Never work on `main` or `develop`. Design mode does not touch the repo.
+After step 0 and once the mode is known: for `full` and `implement`, create `feature/<id-lowercase>/<slug>` from `origin/develop`. If it already exists locally or on `origin`, reuse it: switch to it, fast-forward it from its remote branch if it has one, then merge `origin/develop` into it (this merge does not need the review gate). If the fast-forward fails or the merge conflicts, abort the merge if one started, then stop and report without changing the Plane item. For `test` with a PR number or PR link on the item, check out that PR's branch; for `test` without a PR, create `feature/<id-lowercase>/<slug>` from `origin/develop`. Never work on `main` or `develop`. Design mode creates no branch and changes nothing in the repo.
 
 ## A. Design
 
