@@ -13,18 +13,19 @@ Arguments: $ARGUMENTS
 With the Plane MCP, retrieve the work item (project `TRIPI`) including description, labels, state, links and comments. If it is missing or has no acceptance criteria, stop and tell the user why. Do not guess.
 
 Choose the mode in this order:
+
 1. Second argument, if given: `design`, `implement` or `test`. The user is deliberately running that stage, so any current state is accepted.
 2. Otherwise the label: `only-design`, `only-implement` or `only-test`. If more than one `only-*` label is present, stop and report the conflict. The item must be in the matching state (`Ready for Design`, `Ready for Dev`, `Ready for QA`), otherwise stop and say so.
 3. Otherwise **full pipeline**: the item must be in `Ready for Design`, `Ready for Dev` or `Ready for QA`; resume from the stage matching the state.
 
 Then run only the sections that belong to the mode:
 
-| Mode | Runs | Ends in state |
-|---|---|---|
-| full | A, B, C, D, E | In Review |
-| design | A | In Review (you review the Figma) |
-| implement | B, C | In Review (draft PR, testing skipped) |
-| test | D, C (only if tests were added) | In Review on PASS, Blocked on FAIL |
+| Mode      | Runs                            | Ends in state                         |
+| --------- | ------------------------------- | ------------------------------------- |
+| full      | A, B, C, D, E                   | In Review                             |
+| design    | A                               | In Review (you review the Figma)      |
+| implement | B, C                            | In Review (draft PR, testing skipped) |
+| test      | D, C (only if tests were added) | In Review on PASS, Blocked on FAIL    |
 
 ## Branch (modes that touch the repo: full, implement, test)
 

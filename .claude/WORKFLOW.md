@@ -15,7 +15,7 @@ Plane is the source of truth: agents read the story from Plane and write results
 ## Plane states
 
 | State            | Meaning                                                        | Set by       |
-|------------------|----------------------------------------------------------------|--------------|
+| ---------------- | -------------------------------------------------------------- | ------------ |
 | Backlog / Todo   | Not ready                                                      | you          |
 | Ready for Design | Story ready; needs design if labeled `needs-design`            | you          |
 | Designing        | Design agent working                                           | orchestrator |
@@ -28,6 +28,7 @@ Plane is the source of truth: agents read the story from Plane and write results
 | Done             | PR merged                                                      | you          |
 
 Labels:
+
 - `needs-design`: in the full pipeline the item goes through the design stage. Without it, design is skipped.
 - `only-design`, `only-implement`, `only-test`: run just that stage. Only one may be set. The same can be forced with `/work <ID> design|implement|test` (second argument wins over labels and ignores the current state).
 
