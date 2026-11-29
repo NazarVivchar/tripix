@@ -37,18 +37,18 @@ Only what an agent might plausibly build but shouldn't.
 **Output (design agent):** Figma link to a specific frame/node + notes not visible in the frames.
 <!-- ACs take precedence over Figma. Visual details (spacing, colors, copy): follow Figma.
      Serious behavioral discrepancy (Figma implies different behavior, content or flow than an AC):
-     add it to Open questions and move the item to Blocked with a comment. -->
+     report BLOCKED with the discrepancy. The orchestrator comments and moves the item to Blocked. -->
 
 ## Notes
 
 Patterns/components to reuse, feature flags, API or WebMCP contract, test data.
 <!-- Mention verification only if it deviates from project defaults (e.g. "e2e required").
-     See .claude/TESTING.md. -->
+     See .claude/docs/testing.md. -->
 
 ## Open questions
 
 - [ ] Question or discrepancy (owner)
 
-<!-- Agents: if any box is unchecked, move the item to Blocked with a comment (see WORKFLOW.md).
+<!-- Agents: if any box is unchecked, report BLOCKED naming it; the orchestrator moves the item (see WORKFLOW.md).
      Humans: tick and answer inline, or move the answer to Notes. -->
 ```

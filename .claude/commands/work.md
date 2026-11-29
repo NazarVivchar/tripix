@@ -28,6 +28,8 @@ Choose the mode in this order:
 2. Otherwise the label: `only-design`, `only-implement` or `only-test`. If more than one `only-*` label is present, stop and report the conflict. The item must be in the matching state (`Ready for Design`, `Ready for Dev`, `Ready for QA`), otherwise stop and say so.
 3. Otherwise **full pipeline**: the item must be in `Ready for Design`, `Ready for Dev` or `Ready for QA`; resume from the stage matching the state.
 
+**Open questions check (every mode, including a stage override).** Once the mode is chosen and any state requirement above is met, check the description's `Open questions` section. If any box is unchecked, add a Plane comment listing those questions and saying how to resume (answer and tick them, move the item back to the right `Ready for ...` state, rerun `/work`), set `Blocked`, tell the user the questions and stop. Do this before creating a branch or delegating to any agent. Do not answer or tick them yourself. No section or no unchecked box means continue.
+
 Then run only the sections that belong to the mode:
 
 | Mode      | Runs                            | Ends in state                         |
@@ -35,7 +37,7 @@ Then run only the sections that belong to the mode:
 | full      | A, B, C, D, E                   | In Review                             |
 | design    | A                               | In Review (you review the Figma)      |
 | implement | B, C                            | In Review (draft PR, testing skipped) |
-| test      | D, C (only if tests were added) | In Review on PASS, Blocked on FAIL    |
+| test      | D, C (only if tests were added) | In Review on PASS, Blocked otherwise  |
 
 ## Branch (modes that touch the repo: full, implement, test)
 
@@ -45,19 +47,19 @@ After step 0 and once the mode is known: for `full` and `implement`, create `fea
 
 - Set state to `Designing`.
 - Delegate to `design-agent` with the work item id and the Figma file from WORKFLOW.md.
-- Verify the work item now has a Figma link and a summary comment. If the agent reported a blocker, set `Blocked` and stop.
+- Verify the work item now has a Figma link and a summary comment. If the agent reported a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
 - Full mode: if the item has the `needs-design` label run this stage, otherwise skip it. Then set `Ready for Dev`. Design mode: set `In Review` and stop.
 
 ## B. Implement
 
 - Set state to `In Progress`.
-- Delegate to `implementation-agent` with the work item id, branch name, Figma link (if any) and any earlier findings. It leaves changes **uncommitted**. If it reports a blocker, set `Blocked` and stop.
+- Delegate to `implementation-agent` with the work item id, branch name, Figma link (if any) and any earlier findings. It leaves changes **uncommitted**. If it reports a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
 - Then run **C. Review and ship**.
 - Full mode: set `Ready for QA`. Implement mode: leave the PR as a draft, add a Plane comment (PR link, what was built, "testing stage skipped"), set `In Review`, and stop.
 
 ## C. Review and ship (pre-commit gate; used after B and after D)
 
-- Delegate to `code-review-agent` with the work item id, Figma link (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff.
+- Delegate to `code-review-agent` with the work item id, Figma link (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
 - `CHANGES REQUESTED`: pass the blocking findings to the agent that made the changes (`implementation-agent`, or `testing-agent` for test changes) and review again. Keep a review-round counter; after 2 rounds without `APPROVE`, add the remaining findings as a Plane comment, set `Blocked` and stop.
 - `APPROVE`: commit yourself in small logical commits, following the style in `git log` and including the work item id. The pre-commit hook must pass; never use `--no-verify`. Push the branch.
 - If no PR exists for the branch, open a **draft** PR against `develop` with `gh pr create --draft` (body: work item id and link, what changed and why, how it was tested, open questions, non-blocking suggestions). If one exists, the push updates it.
@@ -68,6 +70,7 @@ After step 0 and once the mode is known: for `full` and `implement`, create `fea
 - Set state to `Testing`.
 - Delegate to `testing-agent` with the work item id and, if there is one, the PR number. With a PR it verifies; without a PR the story is a test-authoring story and it writes the requested tests. It leaves any tests it writes **uncommitted**.
 - If it left uncommitted test changes, run **C. Review and ship** for them.
+- `BLOCKED` (either mode): add a Plane comment with the reason, what is needed and any findings so far, set `Blocked` and stop.
 - `PASS`: continue. `FAIL`: add its findings as a Plane comment.
   - Full mode: set `In Progress`, re-run B with the findings (reset the review-round counter), then D again. Keep a counter; after 2 failed rounds set `Blocked` with a summary and stop.
   - Test mode: there is no implementation stage to fix things. Set `Blocked` and stop.

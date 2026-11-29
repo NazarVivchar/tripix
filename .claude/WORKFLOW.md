@@ -28,7 +28,7 @@ Every run, in every mode and from any branch, starts by checking out `develop` a
 | Ready for QA     | Implementation done, draft PR open                             | orchestrator |
 | Testing          | Testing agent working                                          | orchestrator |
 | In Review        | All checks passed, PR ready for human review                   | orchestrator |
-| Blocked          | Agent needs a human decision (reason is in the latest comment) | any agent    |
+| Blocked          | Agent needs a human decision (reason is in the latest comment) | orchestrator |
 | Done             | PR merged                                                      | you          |
 
 Labels:
@@ -38,10 +38,41 @@ Labels:
 
 Single-stage modes: `design` ends in In Review with no repo changes; `implement` runs implementation plus the pre-commit review and leaves a draft PR (testing skipped); `test` verifies an existing PR or writes the tests the story asks for. See `.claude/commands/work.md`.
 
+## Plane access
+
+Every agent can read whatever it needs in Plane: the work item (description, labels, state), its comments, links, relations, attachments and attached pages, and related work items. Look an item up by its identifier (`retrieve_by_identifier`, e.g. `TRIPI-12`).
+
+Writes are limited:
+
+| Who                                  | May write to Plane                                                 |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| orchestrator (`/work`)               | State changes and comments (results, findings, blockers, PR links) |
+| design-agent                         | The Figma work item link and its summary comment                   |
+| implementation, testing, code-review | Nothing; they report back and the orchestrator records the outcome |
+
+No agent creates, deletes or archives anything else, or edits a work item's title, description or labels. The Plane tools combine read and write actions in one tool, so this limit is a rule agents follow, not something tool permissions enforce.
+
+## Tool access
+
+Agent files have no `tools:` list, so every agent inherits the session's tools except those in its `disallowedTools`.
+
+| Blocked for                          | Tools                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| every agent                          | Spawning agents, artifacts, remote triggers, cron, Linear, Google Drive, Claude Docs |
+| code-review, design                  | File editing (`Edit`, `Write`, `NotebookEdit`), Chrome browser                       |
+| design                               | `Bash`                                                                               |
+| code-review, implementation, testing | Figma tools that create or change content, including `use_figma`                     |
+| design                               | The same Figma tools except `use_figma`                                              |
+
+Everything else is limited only by the `Limits` section of each agent file, which is an instruction and not enforced. This includes Plane writes (reading and writing share the same tools) and anything done through `Bash`.
+
+- List full tool names or a whole MCP server. A pattern such as `Bash(git push *)` removes all of `Bash`.
+- The lists name known tools only. A newly connected service or a new write tool is inherited until it is added.
+
 ## Rules for every agent
 
 - Nothing is committed until the code-review agent returns APPROVE; only the orchestrator commits and pushes.
 - Never merge a PR and never push to `main` or `develop`.
-- Never ask the user mid-run; if blocked, move the item to Blocked with a comment saying exactly what is needed.
-- Keep Plane docs high level; technical decisions live in the repo (code, README, ADRs).
+- Never ask the user mid-run; if blocked, report exactly what is needed; the orchestrator moves the item to Blocked and adds that as a comment.
+- Keep Plane docs high-level; technical decisions live in the repo (code, README, ADRs).
 - Run workspace tasks through `npm exec nx ...` (see CLAUDE.md).
