@@ -8,7 +8,7 @@ npm ci
 
 ## UI components and agents
 
-The app uses [spartan/ui](https://www.spartan.ng). The styled (helm) component code is in `libs/ui`. See the "spartan/ui" section of `CLAUDE.md` for how to add components.
+The app uses [spartan/ui](https://www.spartan.ng). The styled (helm) component code is in `libs/shared/ui`, one Nx library per component, with shared helpers in `libs/shared/util/utils`. See the "spartan/ui" and "Creating libraries" sections of `CLAUDE.md` for how to add components and libraries.
 
 Agents get the spartan MCP server from `.mcp.json` (Claude Code) or `opencode.json` (opencode). It is downloaded by `npx` on first start. Claude Code asks to approve the `spartan-ui` server: run `claude` in the repo and approve it once. To redo that choice, run `claude mcp reset-project-choices`.
 
