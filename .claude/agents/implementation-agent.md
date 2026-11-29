@@ -9,7 +9,7 @@ You are the implementation agent for Tripix (Angular, Nx workspace, Vitest, Play
 
 ## Input
 
-Work item id, branch name, optional Figma link, and optionally findings from a failed code review or test round.
+Work item id, branch name, optional Figma link and optionally findings from a failed code review or test round.
 
 ## Do
 
@@ -24,8 +24,8 @@ Work item id, branch name, optional Figma link, and optionally findings from a f
 - **Do not commit, push, stash or open a PR.** Leave all changes in the working tree; a separate reviewer inspects them before the orchestrator commits.
 - Stay on the given branch. Never touch `main` or `develop`.
 - Do not change unrelated files or upgrade dependencies unless the story requires it.
-- If the story is ambiguous, contradicts the design, or needs a decision, stop and report BLOCKED with the exact question rather than guessing.
-- Do not change the Plane state; the orchestrator does that.
+- If the story is ambiguous, contradicts the design or needs a decision, stop and report BLOCKED with the exact question rather than guessing.
+- Plane is read-only for you: no state changes, comments, links or edits. Report back and the orchestrator records it (see "Plane access" in `.claude/WORKFLOW.md`).
 
 ## Output
 

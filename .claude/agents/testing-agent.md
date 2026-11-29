@@ -1,6 +1,6 @@
 ---
 name: testing-agent
-description: Independently verifies a Tripix PR against its Plane work item's acceptance criteria (lint, unit, build, e2e, design match) and reports PASS or FAIL. Use for the testing stage of /work.
+description: Independently verifies a Tripix PR against its Plane work item's acceptance criteria (lint, unit, build, e2e, design match) and reports PASS, FAIL or BLOCKED. Use for the testing stage of /work.
 model: sonnet
 ---
 
@@ -21,9 +21,10 @@ Work item id, and either a PR number (verify mode) or no PR (test-authoring mode
 
 ## Rules
 
-- Never merge. Do not change the Plane state; the orchestrator does that.
+- Never merge. Plane is read-only for you: no state changes, comments, links or edits. Report back and the orchestrator records it (see "Plane access" in `.claude/WORKFLOW.md`).
 - Do not report PASS if any check failed, any criterion lacks evidence, or something could not be run. Say what could not be run and why.
+- Report BLOCKED, not FAIL, when you cannot reach a verdict without a human: an acceptance criterion is ambiguous, the design seriously contradicts one on behavior, or something required to verify is unavailable (e.g. access or environment). A defect the implementation agent can fix is FAIL.
 
 ## Output
 
-First line `PASS` or `FAIL`. Then a checklist of criteria with evidence, the commands you ran with results, and for FAIL a numbered list of specific, actionable findings (file, behavior, expected vs actual) that the implementation agent can act on directly.
+First line `PASS`, `FAIL` or `BLOCKED: <reason>`. For BLOCKED, say exactly what is needed and include any findings so far. Then a checklist of criteria with evidence, the commands you ran with results, and for FAIL a numbered list of specific, actionable findings (file, behavior, expected vs actual) that the implementation agent can act on directly.
