@@ -7,7 +7,9 @@ Plane is the source of truth: agents read the story from Plane and write results
 ## Config
 
 - Plane project: `Tripix` (identifier `TRIPI`, id `455face2-22c2-472f-be36-2967ab2433a2`)
-- Figma file: `TODO: paste the Tripix Figma file URL here` (design agent blocks the item until this is set)
+- Figma file: https://www.figma.com/design/cL2Q2wKokKtNV1VABRoNl8/Tripix?node-id=1-2 (the design agent blocks the item if this is missing)
+- shadcn kit (Figma, source of components and default theme variables): https://www.figma.com/design/nIjaMDkF5hLYvABxk3ow3t/shadcn-ui-components-with-variables---Tailwind-classes---Updated-October-2026--Community---Copy-?node-id=0-1
+- Other links live on the "Links and resources" page under the PRD in Plane; update this section when a link there changes.
 - Integration branch / PR base: `develop`
 - Branch naming: `feature/<work-item-id-lowercase>/<short-slug>` (e.g. `feature/tripi-12/flight-search`)
 - Run limits: one pass per `/work` run. Each review gate allows one fix and one re-review, then the item is moved to Blocked. A testing FAIL ends the run, with no automatic re-implementation; only the user starts another run. Details: "Run budget" in `.claude/commands/work.md`
