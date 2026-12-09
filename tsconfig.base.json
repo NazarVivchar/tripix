@@ -13,7 +13,10 @@
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "paths": {}
+    "paths": {
+      "@tripix/ui-buttons": ["./libs/ui/ui-buttons/src/index.ts"],
+      "@tripix/utils-styling": ["./libs/utils/utils-styling/src/index.ts"]
+    }
   },
   "exclude": ["node_modules", "tmp"]
 }
