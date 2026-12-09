@@ -10,7 +10,7 @@ Plane is the source of truth: agents read the story from Plane and write results
 - Figma file: `TODO: paste the Tripix Figma file URL here` (design agent blocks the item until this is set)
 - Integration branch / PR base: `develop`
 - Branch naming: `feature/<work-item-id-lowercase>/<short-slug>` (e.g. `feature/tripi-12/flight-search`)
-- Retry caps: implementation <-> review loop and implementation <-> testing loop each run at most 2 rounds, then the item is moved to Blocked
+- Run limits: one pass per `/work` run. Each review gate allows one fix and one re-review, then the item is moved to Blocked. A testing FAIL ends the run, with no automatic re-implementation; only the user starts another run. Details: "Run budget" in `.claude/commands/work.md`
 
 ## Starting a run
 
@@ -20,8 +20,8 @@ Every run, in every mode and from any branch, starts by checking out `develop` a
 
 | State            | Meaning                                                        | Set by       |
 | ---------------- | -------------------------------------------------------------- | ------------ |
-| Backlog / Todo   | Not ready                                                      | you          |
-| Ready for Design | Story ready; needs design if labeled `needs-design`            | you          |
+| Backlog          | Not ready                                                      | human        |
+| Ready for Design | Story ready; needs design if labeled `needs-design`            | human        |
 | Designing        | Design agent working                                           | orchestrator |
 | Ready for Dev    | Design done (or not needed)                                    | orchestrator |
 | In Progress      | Implementation and pre-commit review in progress               | orchestrator |
@@ -29,7 +29,7 @@ Every run, in every mode and from any branch, starts by checking out `develop` a
 | Testing          | Testing agent working                                          | orchestrator |
 | In Review        | All checks passed, PR ready for human review                   | orchestrator |
 | Blocked          | Agent needs a human decision (reason is in the latest comment) | orchestrator |
-| Done             | PR merged                                                      | you          |
+| On Staging       | PR merged                                                      | human        |
 
 Labels:
 
@@ -73,6 +73,7 @@ Everything else is limited only by the `Limits` section of each agent file, whic
 
 - Nothing is committed until the code-review agent returns APPROVE; only the orchestrator commits and pushes.
 - Never merge a PR and never push to `main` or `develop`.
-- Never ask the user mid-run; if blocked, report exactly what is needed; the orchestrator moves the item to Blocked and adds that as a comment.
+- Subagents never ask the user mid-run; if blocked, they report exactly what is needed; the orchestrator moves the item to Blocked and adds that as a comment.
+- The orchestrator asks the user only for decisions the story and repo docs do not settle (such as library layout or naming) and for the go-ahead on a requested rework. If it cannot ask, it moves the item to Blocked.
 - Keep Plane docs high-level; technical decisions live in the repo (code, README, ADRs).
 - Run workspace tasks through `npm exec nx ...` (see CLAUDE.md).

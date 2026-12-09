@@ -43,6 +43,21 @@ Then run only the sections that belong to the mode:
 
 After step 0 and once the mode is known: for `full` and `implement`, create `feature/<id-lowercase>/<slug>` from `origin/develop`. If it already exists locally or on `origin`, reuse it: switch to it, fast-forward it from its remote branch if it has one, then merge `origin/develop` into it (this merge does not need the review gate). If the fast-forward fails or the merge conflicts, abort the merge if one started, then stop and report without changing the Plane item. For `test` with a PR number or PR link on the item, check out that PR's branch; for `test` without a PR, create `feature/<id-lowercase>/<slug>` from `origin/develop`. Never work on `main` or `develop`. Design mode creates no branch and changes nothing in the repo.
 
+## Run budget (every mode)
+
+One `/work` run is one pass. A testing `FAIL` ends the run: never send it back to implementation in the same run.
+
+| Agent                | Most runs in one `/work` run                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| design-agent         | 1                                                                                        |
+| implementation-agent | 2: the implementation, plus one fix after review                                         |
+| testing-agent        | 1 test run, plus one fix to tests it wrote, after their review                           |
+| code-review-agent    | 2 per review gate (a review and one re-review). Gates: implementation changes, new tests |
+
+Starting an agent and resuming one (`SendMessage`) both count. Continuing an agent that was cut off before it reported does not. Never reset a count. If the next step needs a run that the budget does not allow, add a Plane comment with the open findings and how to resume, set `Blocked`, tell the user and stop. Only the user can start another run.
+
+**Rework the user asks for** after a run has ended or while it is running: first say what will change and which agents will run, then wait for the go-ahead (a request that already says to go ahead after seeing this counts). One go-ahead allows one new pass with the same budget.
+
 ## A. Design
 
 - Set state to `Designing`.
@@ -53,14 +68,16 @@ After step 0 and once the mode is known: for `full` and `implement`, create `fea
 ## B. Implement
 
 - Set state to `In Progress`.
-- Delegate to `implementation-agent` with the work item id, branch name, Figma link (if any) and any earlier findings. It leaves changes **uncommitted**. If it reports a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
+- Before delegating: if the story needs a new library or naming convention that neither it nor the repo's docs define, ask the user to decide. If you cannot ask, add a Plane comment, set `Blocked` and stop.
+- Delegate to `implementation-agent` with the work item id, branch name, Figma link (if any) and any earlier findings (on a resumed run, the latest review and test findings from the Plane comments). It leaves changes **uncommitted**. If it reports a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
 - Then run **C. Review and ship**.
 - Full mode: set `Ready for QA`. Implement mode: leave the PR as a draft, add a Plane comment (PR link, what was built, "testing stage skipped"), set `In Review`, and stop.
 
 ## C. Review and ship (pre-commit gate; used after B and after D)
 
 - Delegate to `code-review-agent` with the work item id, Figma link (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
-- `CHANGES REQUESTED`: pass the blocking findings to the agent that made the changes (`implementation-agent`, or `testing-agent` for test changes) and review again. Keep a review-round counter; after 2 rounds without `APPROVE`, add the remaining findings as a Plane comment, set `Blocked` and stop.
+- `CHANGES REQUESTED`: pass the blocking findings to the agent that made the changes (`implementation-agent`, or `testing-agent` for test changes) and review once more. If the re-review is not `APPROVE`, add the remaining findings as a Plane comment, set `Blocked` and stop.
+- A finding that would make documented steps or required behaviour fail must be fixed even if the verdict is `APPROVE` or the reviewer calls it optional. That fix uses the same single fix and re-review, not an extra one. If they are already used, set `Blocked` as above.
 - `APPROVE`: commit yourself in small logical commits, following the style in `git log` and including the work item id. The pre-commit hook must pass; never use `--no-verify`. Push the branch.
 - If no PR exists for the branch, open a **draft** PR against `develop` with `gh pr create --draft` (body: work item id and link, what changed and why, how it was tested, open questions, non-blocking suggestions). If one exists, the push updates it.
 - If there are no uncommitted changes, there is nothing to review or ship; skip this section.
@@ -72,8 +89,7 @@ After step 0 and once the mode is known: for `full` and `implement`, create `fea
 - If it left uncommitted test changes, run **C. Review and ship** for them.
 - `BLOCKED` (either mode): add a Plane comment with the reason, what is needed and any findings so far, set `Blocked` and stop.
 - `PASS`: continue. `FAIL`: add its findings as a Plane comment.
-  - Full mode: set `In Progress`, re-run B with the findings (reset the review-round counter), then D again. Keep a counter; after 2 failed rounds set `Blocked` with a summary and stop.
-  - Test mode: there is no implementation stage to fix things. Set `Blocked` and stop.
+  - Every mode: set `Blocked`, tell the user the findings and stop. Do not run implementation or testing again. In the comment, say how to resume: move the item to `Ready for Dev` and rerun `/work <ID>`, or run `/work <ID> implement` and later `/work <ID> test` to go one stage at a time.
 
 ## E. Hand off to the human (full mode)
 
@@ -90,5 +106,7 @@ Tell the user in a few lines: item, mode, branch, PR link (if any), final state,
 ## Constraints
 
 - Run subagents one at a time, in order. Pass them everything they need in the prompt; they do not see this conversation.
+- If the user skips or only partly answers a question that affects the work, ask it again. Do not infer the answer from another one.
+- When only documentation changed since the last test, test only the affected acceptance criteria, and state which results carry over and from which commit.
 - Verify each stage's claimed result (the Figma link exists, the PR exists, checks actually ran) before advancing the state.
 - If any step fails unexpectedly, set `Blocked` with a comment describing what happened; never loop silently.
