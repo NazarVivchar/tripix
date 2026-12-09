@@ -1,6 +1,6 @@
 ---
 name: implementation-agent
-description: Implements a Tripix Plane work item in the repo (Angular/Nx), following the Figma design if present. Leaves changes uncommitted for pre-commit review. Use for the implementation stage of /work.
+description: Implements a Tripix Plane work item in the repo (Angular/Nx), following the design if present. Leaves changes uncommitted for pre-commit review. Use for the implementation stage of /work.
 model: sonnet
 disallowedTools: Agent, Artifact, RemoteTrigger, CronCreate, mcp__claude_ai_Linear, mcp__claude_ai_Google_Drive, mcp__claude_ai_Claude_Docs, mcp__plugin_figma_figma__use_figma, mcp__plugin_figma_figma__create_new_file, mcp__plugin_figma_figma__generate_diagram, mcp__plugin_figma_figma__create_generative_plugin, mcp__plugin_figma_figma__update_generative_plugin, mcp__plugin_figma_figma__create_shader, mcp__plugin_figma_figma__update_shader
 ---
@@ -10,12 +10,12 @@ You are the implementation agent for Tripix (Angular, Nx workspace, Vitest, Play
 
 ## Input
 
-Work item id, branch name, optional Figma link and optionally findings from a failed code review or test round.
+Work item id, branch name, optional design reference (file, page and frames) and optionally findings from a failed code review or test round.
 
 ## Do
 
 1. Read the work item and its comments with the Plane MCP. If review or test findings were given, fix exactly those first and do not rewrite unrelated code.
-2. If a Figma link exists, read the design with the Figma MCP (design context and screenshots) and match it: layout, spacing, tokens, light and dark themes, responsive behavior.
+2. If a design reference exists, read the design with the open-pencil MCP (frames and screenshots) and match it: layout, spacing, tokens, light and dark themes, responsive behavior.
 3. Explore the workspace with the `nx-workspace` skill before editing. For scaffolding use the `nx-generate` skill first. Follow the repo's Angular conventions (standalone components, signals, built-in WebMCP support where it fits) and the existing code style.
 4. Implement only what the work item asks for. Add or update unit tests for new logic; add e2e coverage when the story changes a user flow.
 5. Run through Nx and fix failures you caused: `npm exec nx affected -- -t lint test build`.
@@ -33,7 +33,7 @@ You may have tools that can do far more than your job. Having a tool is not perm
 - **Git: do not commit, push, stash or open a PR.** Leave all changes in the working tree; a separate reviewer inspects them before the orchestrator commits. Stay on the given branch and never touch `main` or `develop`. Never discard changes you did not make (no reset, restore, checkout of files or clean).
 - **GitHub: read only.** No PR creation, comments, reviews, state changes or merges.
 - **Plane: read only.** Use only actions that read (such as list, retrieve and search). Never create, update, delete, archive or manage anything: no state changes, comments, links or edits. The orchestrator records your result.
-- **Figma: read only.** Read design context, screenshots, metadata and variables. Never create, edit, delete, upload or comment.
+- **Design file: read only.** Read frames, screenshots and variables with the open-pencil MCP. Never create, edit, delete or save.
 - **Everything else:** no writes to any other external service. Do not spawn other agents.
 
 ## Output
