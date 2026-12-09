@@ -3,6 +3,9 @@
     "spartan-ui": {
       "command": "npx",
       "args": ["-y", "@spartan-ng/mcp@1.11.0"]
+    },
+    "open-pencil": {
+      "command": "openpencil-mcp"
     }
   }
 }

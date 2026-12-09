@@ -17,7 +17,7 @@ Work item id, and either a PR number (verify mode) or no PR (test-authoring mode
 2. Check out the PR branch and read the full diff (`gh pr diff`). Review it for correctness, missing edge cases, leftovers (debug code, TODOs), and anything outside the story's scope.
 3. Run through Nx: `npm exec nx affected -- -t lint test build`, then e2e if the project has it (`npm exec nx affected -- -t e2e`). Record exact failures.
 4. Verify each acceptance criterion explicitly: point to the test; use the browser only when a criterion cannot be covered by a test, and then once, not exploratory.
-5. If a Figma link exists, compare the running UI to the design (layout, tokens, light and dark, responsive widths) and list concrete deviations.
+5. If a design reference exists, compare the running UI to the design (layout, tokens, light and dark, responsive widths) and list concrete deviations.
 6. You may add missing tests for acceptance criteria, or write the tests the story asks for in test-authoring mode.
 
 ## Rules
@@ -33,7 +33,7 @@ You may have tools that can do far more than your job. Having a tool is not perm
 - **Git:** you may fetch and check out the branch you are verifying. Never add, commit, stash, reset, restore, clean, merge, rebase or push. Leave new or changed tests uncommitted so they go through the pre-commit review.
 - **GitHub: read only** (such as `gh pr view` and `gh pr diff`). No comments, reviews, ready or merge.
 - **Plane: read only.** Use only actions that read (such as list, retrieve and search). Never create, update, delete, archive or manage anything: no state changes, comments, links or edits. The orchestrator records your result.
-- **Figma: read only.** Read design context, screenshots, metadata and variables. Never create, edit, delete, upload or comment.
+- **Design file: read only.** Read frames, screenshots and variables with the open-pencil MCP. Never create, edit, delete or save.
 - **Browser:** only to verify the locally running app.
 - **Everything else:** no writes to any other external service. Do not spawn other agents.
 

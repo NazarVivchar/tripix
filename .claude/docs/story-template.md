@@ -34,9 +34,9 @@ Only what an agent might plausibly build but shouldn't.
 ## Design (UI stories only)
 
 **Brief:** screen/flow to design, content shown, behavior worth reflecting.
-**Output (design agent):** Figma link to a specific frame/node + notes not visible in the frames.
-<!-- ACs take precedence over Figma. Visual details (spacing, colors, copy): follow Figma.
-     Serious behavioral discrepancy (Figma implies different behavior, content or flow than an AC):
+**Output (design agent):** design file, page and frame names + notes not visible in the frames.
+<!-- ACs take precedence over the design. Visual details (spacing, colors, copy): follow the design.
+     Serious behavioral discrepancy (the design implies different behavior, content or flow than an AC):
      report BLOCKED with the discrepancy. The orchestrator comments and moves the item to Blocked. -->
 
 ## Notes

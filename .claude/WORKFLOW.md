@@ -7,8 +7,9 @@ Plane is the source of truth: agents read the story from Plane and write results
 ## Config
 
 - Plane project: `Tripix` (identifier `TRIPI`, id `455face2-22c2-472f-be36-2967ab2433a2`)
-- Figma file: https://www.figma.com/design/cL2Q2wKokKtNV1VABRoNl8/Tripix?node-id=1-2 (the design agent blocks the item if this is missing)
-- shadcn kit (Figma, source of components and default theme variables): https://www.figma.com/design/nIjaMDkF5hLYvABxk3ow3t/shadcn-ui-components-with-variables---Tailwind-classes---Updated-October-2026--Community---Copy-?node-id=0-1
+- Design tool: OpenPencil (`.fig` files), reached through the open-pencil MCP server, which needs the OpenPencil app open with the file loaded. The earlier Figma files are no longer used.
+- Tripix design file (OpenPencil; all screens are designed here; the design agent blocks the item if it is missing): `/Users/nazarvivchar/Downloads/Tripix.fig`
+- shadcn kit (OpenPencil, source of components and default theme variables): `/Users/nazarvivchar/Downloads/shadcn_ui components with variables & Tailwind classes - Updated October 2026 (Community) (Copy).fig`
 - Other links live on the "Links and resources" page under the PRD in Plane; update this section when a link there changes.
 - Integration branch / PR base: `develop`
 - Branch naming: `feature/<work-item-id-lowercase>/<short-slug>` (e.g. `feature/tripi-12/flight-search`)
@@ -49,7 +50,7 @@ Writes are limited:
 | Who                                  | May write to Plane                                                 |
 | ------------------------------------ | ------------------------------------------------------------------ |
 | orchestrator (`/work`)               | State changes and comments (results, findings, blockers, PR links) |
-| design-agent                         | The Figma work item link and its summary comment                   |
+| design-agent                         | Its summary comment                                                |
 | implementation, testing, code-review | Nothing; they report back and the orchestrator records the outcome |
 
 No agent creates, deletes or archives anything else, or edits a work item's title, description or labels. The Plane tools combine read and write actions in one tool, so this limit is a rule agents follow, not something tool permissions enforce.
@@ -65,6 +66,8 @@ Agent files have no `tools:` list, so every agent inherits the session's tools e
 | design                               | `Bash`                                                                               |
 | code-review, implementation, testing | Figma tools that create or change content, including `use_figma`                     |
 | design                               | The same Figma tools except `use_figma`                                              |
+
+The open-pencil MCP server (`.mcp.json`) is not in any `disallowedTools` list yet, so its write tools are open to every agent. The agent files say it is read only for all but the design agent; add its tool names to the lists once they are known. The Figma entries above are left from the earlier setup.
 
 Everything else is limited only by the `Limits` section of each agent file, which is an instruction and not enforced. This includes Plane writes (reading and writing share the same tools) and anything done through `Bash`.
 

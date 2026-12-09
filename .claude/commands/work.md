@@ -35,7 +35,7 @@ Then run only the sections that belong to the mode:
 | Mode      | Runs                            | Ends in state                         |
 | --------- | ------------------------------- | ------------------------------------- |
 | full      | A, B, C, D, E                   | In Review                             |
-| design    | A                               | In Review (you review the Figma)      |
+| design    | A                               | In Review (you review the design)     |
 | implement | B, C                            | In Review (draft PR, testing skipped) |
 | test      | D, C (only if tests were added) | In Review on PASS, Blocked otherwise  |
 
@@ -61,21 +61,21 @@ Starting an agent and resuming one (`SendMessage`) both count. Continuing an age
 ## A. Design
 
 - Set state to `Designing`.
-- Delegate to `design-agent` with the work item id and the Figma file from WORKFLOW.md.
-- Verify the work item now has a Figma link and a summary comment. If the agent reported a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
+- Delegate to `design-agent` with the work item id and the design file paths from WORKFLOW.md (the OpenPencil app must have them open).
+- Verify the work item now has a summary comment naming the design file, page and frames. If the agent reported a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
 - Full mode: if the item has the `needs-design` label run this stage, otherwise skip it. Then set `Ready for Dev`. Design mode: set `In Review` and stop.
 
 ## B. Implement
 
 - Set state to `In Progress`.
 - Before delegating: if the story needs a new library or naming convention that neither it nor the repo's docs define, ask the user to decide. If you cannot ask, add a Plane comment, set `Blocked` and stop.
-- Delegate to `implementation-agent` with the work item id, branch name, Figma link (if any) and any earlier findings (on a resumed run, the latest review and test findings from the Plane comments). It leaves changes **uncommitted**. If it reports a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
+- Delegate to `implementation-agent` with the work item id, branch name, design reference (file, page and frames, if any) and any earlier findings (on a resumed run, the latest review and test findings from the Plane comments). It leaves changes **uncommitted**. If it reports a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
 - Then run **C. Review and ship**.
 - Full mode: set `Ready for QA`. Implement mode: leave the PR as a draft, add a Plane comment (PR link, what was built, "testing stage skipped"), set `In Review`, and stop.
 
 ## C. Review and ship (pre-commit gate; used after B and after D)
 
-- Delegate to `code-review-agent` with the work item id, Figma link (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
+- Delegate to `code-review-agent` with the work item id, design reference (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
 - `CHANGES REQUESTED`: pass the blocking findings to the agent that made the changes (`implementation-agent`, or `testing-agent` for test changes) and review once more. If the re-review is not `APPROVE`, add the remaining findings as a Plane comment, set `Blocked` and stop.
 - A finding that would make documented steps or required behaviour fail must be fixed even if the verdict is `APPROVE` or the reviewer calls it optional. That fix uses the same single fix and re-review, not an extra one. If they are already used, set `Blocked` as above.
 - `APPROVE`: commit yourself in small logical commits, following the style in `git log` and including the work item id. The pre-commit hook must pass; never use `--no-verify`. Push the branch.
@@ -108,5 +108,5 @@ Tell the user in a few lines: item, mode, branch, PR link (if any), final state,
 - Run subagents one at a time, in order. Pass them everything they need in the prompt; they do not see this conversation.
 - If the user skips or only partly answers a question that affects the work, ask it again. Do not infer the answer from another one.
 - When only documentation changed since the last test, test only the affected acceptance criteria, and state which results carry over and from which commit.
-- Verify each stage's claimed result (the Figma link exists, the PR exists, checks actually ran) before advancing the state.
+- Verify each stage's claimed result (the design summary exists, the PR exists, checks actually ran) before advancing the state.
 - If any step fails unexpectedly, set `Blocked` with a comment describing what happened; never loop silently.
