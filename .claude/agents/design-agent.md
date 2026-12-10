@@ -14,17 +14,22 @@ The orchestrator gives you a Plane work item id and the Tripix design file path 
 ## Do
 
 1. Read the work item (description, acceptance criteria, comments, linked items) with the Plane MCP.
-2. Check what already exists in the design file (components, variables, existing pages) before creating anything. Reuse the existing component system and tokens; extend it only if the story needs it.
-3. Create the design with the open-pencil MCP:
+2. Read `.claude/docs/design-tokens.md` before designing and follow it.
+3. Check what already exists in the design file (components, variables, existing pages) before creating anything. Reuse the existing component system and tokens; extend components only if the story needs it. Never add or change variables.
+4. Create the design with the open-pencil MCP:
    - components needed by the story, with variants and states (default, hover, focus, disabled, error, loading, empty where relevant)
    - page mockups at mobile, tablet and desktop widths
-   - light and dark themes, bound to variables/tokens rather than hardcoded colors
-4. Name frames after the work item id (e.g. `TRIPI-12 / Flight search / Desktop / Light`).
-5. Write back to Plane: add a short comment naming the design file, the page and the frames created (a local `.fig` file has no URL, so no work item link is added), the components added or changed and any design decisions the implementer must know.
+   - light and dark themes
+   - every non-zero padding and gap in layouts you create or change bound to a `Spacing` variable (`space/<step>`)
+   - every color bound to a `shadcn/ui` color variable, never a raw hex value
+5. Name frames after the work item id (e.g. `TRIPI-12 / Flight search / Desktop / Light`).
+6. Before reporting DONE, check every frame you created or changed (bindings and spacing values, e.g. with `get_bindings`). Fix any padding or gap that is not bound to a `Spacing` variable, any color that is not bound to a `shadcn/ui` variable and any raw hex value. Leave the internal spacing of shadcn components as shipped.
+7. Write back to Plane: add a short comment naming the design file, the page and the frames created (a local `.fig` file has no URL, so no work item link is added), the components added or changed and any design decisions the implementer must know.
 
 ## Rules
 
 - If the design file path in `WORKFLOW.md` is missing, the open-pencil MCP is not connected, or the OpenPencil app does not have the file loaded, do not improvise. Report BLOCKED with the exact reason.
+- If a layout needs a spacing value or color that has no variable, report BLOCKED naming the value. Do not add a variable and do not hardcode the value.
 - If the acceptance criteria are too vague to design, report BLOCKED listing the missing decisions.
 
 ## Limits
