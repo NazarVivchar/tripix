@@ -8,8 +8,9 @@ Plane is the source of truth: agents read the story from Plane and write results
 
 - Plane project: `Tripix` (identifier `TRIPI`, id `455face2-22c2-472f-be36-2967ab2433a2`)
 - Design tool: OpenPencil (`.fig` files), reached through the open-pencil MCP server, which needs the OpenPencil app open with the file loaded. The earlier Figma files are no longer used.
-- Tripix design file (OpenPencil; all screens are designed here; the design agent blocks the item if it is missing): `/Users/nazarvivchar/Downloads/Tripix.fig`
-- shadcn kit (OpenPencil, source of components and default theme variables): `/Users/nazarvivchar/Downloads/shadcn_ui components with variables & Tailwind classes - Updated October 2026 (Community) (Copy).fig`
+- Tripix design file (OpenPencil; all screens are designed here; the design agent blocks the item if it is missing): `design/Tripix.fig` (in the repo; the only design file agents may change)
+- shadcn kit (OpenPencil, source of components and default theme variables): `design/shadcn-kit.fig` (in the repo; read only)
+- The OpenPencil app must open both files from the repo paths above (`design/...` in this checkout), not from copies elsewhere, so that saved changes land in the working tree. The files are plain Git files (no Git LFS, both are under 50 MB); use Git LFS only for a design file larger than 50 MB.
 - Other links live on the "Links and resources" page under the PRD in Plane; update this section when a link there changes.
 - Integration branch / PR base: `develop`
 - Branch naming: `feature/<work-item-id-lowercase>/<short-slug>` (e.g. `feature/tripi-12/flight-search`)
@@ -39,7 +40,16 @@ Labels:
 - `needs-design`: in the full pipeline the item goes through the design stage. Without it, design is skipped.
 - `only-design`, `only-implement`, `only-test`: run just that stage. Only one may be set. The same can be forced with `/work <ID> design|implement|test` (second argument wins over labels and ignores the current state).
 
-Single-stage modes: `design` ends in In Review with no repo changes; `implement` runs implementation plus the pre-commit review and leaves a draft PR (testing skipped); `test` verifies an existing PR or writes the tests the story asks for. See `.claude/commands/work.md`.
+Single-stage modes: `design` ends in In Review; if `design/Tripix.fig` changed, the orchestrator commits it on a feature branch and opens a draft PR (see "Design files in Git"); `implement` runs implementation plus the pre-commit review and leaves a draft PR (testing skipped); `test` verifies an existing PR or writes the tests the story asks for. See `.claude/commands/work.md`.
+
+## Design files in Git
+
+Both design files live in `design/` and are versioned with the code. `design/Tripix.fig` is the only repo file the design agent changes (it saves the document in OpenPencil before it reports); `design/shadcn-kit.fig` and everything else stay read only for it. The design agent never runs Git; the orchestrator commits and pushes its changes.
+
+- **One open branch at a time.** A `.fig` file is binary and cannot be merged, so only one open branch may change `design/Tripix.fig` at a time. A branch is open when it has an open PR against `develop`; any unmerged branch with an open PR that changes the file counts. Before every design run (design mode, or the design stage of a full run) the orchestrator lists open PRs (`gh pr list --base develop`) and runs `git diff --name-only origin/develop...origin/<branch>` for each open feature branch (and each open PR's head). If another branch than this item's own changes `design/Tripix.fig`, the run stops: add a Plane comment naming that branch or PR, set `Blocked` and tell the user. The item's own branch, from an earlier run, does not count.
+- **Design-only run.** The orchestrator creates the feature branch before the design agent runs. After the agent reports, whether `DONE` or `BLOCKED`, if `design/Tripix.fig` changed it commits the file on that branch, pushes, opens a draft PR against `develop` and leaves the working tree clean. A `BLOCKED` run that changed the file keeps those changes on the branch; they are never discarded. If nothing changed, no commit or PR is made; the orchestrator switches back to `develop` and deletes the branch only if the run created it and it has no commits beyond `origin/develop` (a reused branch is kept).
+- **Full run.** Design changes are committed on the story's feature branch, before the implementation commits, and are part of its PR.
+- **Review gate.** `code-review-agent` cannot review a binary `.fig` file. The orchestrator checks it instead: `design/Tripix.fig` is the only design file changed, `design/shadcn-kit.fig` is unchanged (`git rev-parse origin/develop:design/shadcn-kit.fig` equals `git hash-object design/shadcn-kit.fig`), and the design summary comment is consistent with this. The gate reviews the code diff only and must not fail on the binary file.
 
 ## Plane access
 
@@ -76,7 +86,7 @@ Everything else is limited only by the `Limits` section of each agent file, whic
 
 ## Rules for every agent
 
-- Nothing is committed until the code-review agent returns APPROVE; only the orchestrator commits and pushes.
+- Nothing is committed until the code-review agent returns APPROVE; only the orchestrator commits and pushes. Design file changes follow "Design files in Git" instead of the code review.
 - Never merge a PR and never push to `main` or `develop`.
 - Subagents never ask the user mid-run; if blocked, they report exactly what is needed; the orchestrator moves the item to Blocked and adds that as a comment.
 - The orchestrator asks the user only for decisions the story and repo docs do not settle (such as library layout or naming) and for the go-ahead on a requested rework. If it cannot ask, it moves the item to Blocked.

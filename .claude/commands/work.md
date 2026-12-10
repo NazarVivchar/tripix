@@ -39,9 +39,9 @@ Then run only the sections that belong to the mode:
 | implement | B, C                            | In Review (draft PR, testing skipped) |
 | test      | D, C (only if tests were added) | In Review on PASS, Blocked otherwise  |
 
-## Branch (modes that touch the repo: full, implement, test)
+## Branch (every mode)
 
-After step 0 and once the mode is known: for `full` and `implement`, create `feature/<id-lowercase>/<slug>` from `origin/develop`. If it already exists locally or on `origin`, reuse it: switch to it, fast-forward it from its remote branch if it has one, then merge `origin/develop` into it (this merge does not need the review gate). If the fast-forward fails or the merge conflicts, abort the merge if one started, then stop and report without changing the Plane item. For `test` with a PR number or PR link on the item, check out that PR's branch; for `test` without a PR, create `feature/<id-lowercase>/<slug>` from `origin/develop`. Never work on `main` or `develop`. Design mode creates no branch and changes nothing in the repo.
+After step 0 and once the mode is known: for `full`, `implement` and `design`, create `feature/<id-lowercase>/<slug>` from `origin/develop`. If it already exists locally or on `origin`, reuse it: switch to it, fast-forward it from its remote branch if it has one, then merge `origin/develop` into it (this merge does not need the review gate). If the fast-forward fails or the merge conflicts, abort the merge if one started, then stop and report without changing the Plane item. For `test` with a PR number or PR link on the item, check out that PR's branch; for `test` without a PR, create `feature/<id-lowercase>/<slug>` from `origin/develop`. Never work on `main` or `develop`. In design mode the branch exists so that a changed `design/Tripix.fig` can be committed; if the run changes nothing, open no PR and switch back to `develop`. Delete the branch only if this run created it and it has no commits beyond `origin/develop`; a reused branch is always kept. Say in the report which branch is left checked out.
 
 ## Run budget (every mode)
 
@@ -60,10 +60,13 @@ Starting an agent and resuming one (`SendMessage`) both count. Continuing an age
 
 ## A. Design
 
+- Run the one-open-branch check from "Design files in Git" in `.claude/WORKFLOW.md`: if another open branch or PR (not this item's own) changes `design/Tripix.fig`, add a Plane comment naming it, set `Blocked` and stop. Do this before the state change and before delegating.
 - Set state to `Designing`.
-- Delegate to `design-agent` with the work item id and the design file paths from WORKFLOW.md (the OpenPencil app must have them open).
-- Verify the work item now has a summary comment naming the design file, page and frames. If the agent reported a blocker, add a Plane comment with the reason and what is needed, set `Blocked` and stop.
-- Full mode: if the item has the `needs-design` label run this stage, otherwise skip it. Then set `Ready for Dev`. Design mode: set `In Review` and stop.
+- Delegate to `design-agent` with the work item id and the design file paths from WORKFLOW.md (the OpenPencil app must have them open from the repo paths). It may change `design/Tripix.fig` only, saves it in OpenPencil before reporting and does not run Git.
+- Whatever it reports (`DONE` or `BLOCKED`), check `git status --porcelain --untracked-files=all`: only `design/Tripix.fig` may be changed, and `design/shadcn-kit.fig` must be unchanged (`git rev-parse origin/develop:design/shadcn-kit.fig` equals `git hash-object design/shadcn-kit.fig`). If anything else changed, do not commit; add a Plane comment, set `Blocked` and stop. Do not undo it.
+- If `design/Tripix.fig` changed, commit it yourself on the feature branch (message with the work item id, in the style of `git log`; a binary file, so it skips the code review gate) and push the branch. This also applies when the agent reported `BLOCKED`: keep the changes, never discard them. Design mode: open a draft PR against `develop` (`gh pr create --draft`; body: work item id and link, the design summary, and that the `.fig` file is binary and cannot be merged) unless one exists, and leave the working tree clean. Full mode: do not open the PR here unless implementation will not run; the file becomes part of the story's PR, which is opened as described in C or, if C is skipped, before E.
+- Verify the work item now has a summary comment naming the design file, page and frames. If the agent reported a blocker, add a Plane comment with the reason and what is needed (and the PR or branch holding any kept design changes), set `Blocked` and stop.
+- Full mode: if the item has the `needs-design` label run this stage, otherwise skip it. Then set `Ready for Dev`. Design mode: set `In Review` and stop (if nothing changed, no branch or PR remains).
 
 ## B. Implement
 
@@ -75,11 +78,11 @@ Starting an agent and resuming one (`SendMessage`) both count. Continuing an age
 
 ## C. Review and ship (pre-commit gate; used after B and after D)
 
-- Delegate to `code-review-agent` with the work item id, design reference (if any) and the previous agent's summary. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
+- Delegate to `code-review-agent` with the work item id, design reference (if any) and the previous agent's summary. It cannot review a binary `.fig` file, so design changes are committed and checked in A, before this gate, and the gate reviews the code diff only. It is read-only and reviews the uncommitted diff. Its tools do not enforce that, so record `git rev-parse HEAD`, `git status --porcelain --untracked-files=all`, `git diff HEAD` and the contents of untracked files (e.g. with `git hash-object`) before delegating, and compare them afterwards. If anything differs, do not commit and do not undo it: add a Plane comment describing the change, set `Blocked` and stop.
 - `CHANGES REQUESTED`: pass the blocking findings to the agent that made the changes (`implementation-agent`, or `testing-agent` for test changes) and review once more. If the re-review is not `APPROVE`, add the remaining findings as a Plane comment, set `Blocked` and stop.
 - A finding that would make documented steps or required behaviour fail must be fixed even if the verdict is `APPROVE` or the reviewer calls it optional. That fix uses the same single fix and re-review, not an extra one. If they are already used, set `Blocked` as above.
 - `APPROVE`: commit yourself in small logical commits, following the style in `git log` and including the work item id. The pre-commit hook must pass; never use `--no-verify`. Push the branch.
-- If no PR exists for the branch, open a **draft** PR against `develop` with `gh pr create --draft` (body: work item id and link, what changed and why, how it was tested, open questions, non-blocking suggestions). If one exists, the push updates it.
+- If no PR exists for the branch, open a **draft** PR (also when this section is skipped for lack of uncommitted changes, as long as the branch has commits beyond `origin/develop`, such as design-only commits from A; E must never find no PR) against `develop` with `gh pr create --draft` (body: work item id and link, what changed and why, how it was tested, open questions, non-blocking suggestions). If one exists, the push updates it.
 - If there are no uncommitted changes, there is nothing to review or ship; skip this section.
 
 ## D. Test
@@ -93,7 +96,7 @@ Starting an agent and resuming one (`SendMessage`) both count. Continuing an age
 
 ## E. Hand off to the human (full mode)
 
-- Mark the PR ready for review (`gh pr ready`). Do not merge.
+- If no PR exists yet (nothing was left for C to ship), open the draft PR first, as in C. Then mark the PR ready for review (`gh pr ready`). Do not merge.
 - Add a Plane comment with the PR link, what was built, what was tested, and anything unverified.
 - Set state to `In Review`.
 
