@@ -17,3 +17,14 @@ Agents get the spartan MCP server from `.mcp.json` (Claude Code) or `opencode.js
 - `npm start` - serves the app locally at http://localhost:4200.
 - `npm run build` - creates a production build in `dist/apps/tripix`.
 - `npm test` - runs the unit tests once.
+
+## Design files
+
+The designs are OpenPencil `.fig` files kept in `design/`:
+
+- `design/Tripix.fig` - all Tripix screens and components.
+- `design/shadcn-kit.fig` - the shadcn component kit and default theme variables (read only).
+
+To open one, start the OpenPencil app and use File > Open with the file from this checkout. Open them from `design/`, not from a copy elsewhere, so that saved changes land in the repo. Git LFS is not used: both files are under 50 MB. Use Git LFS only for a design file larger than 50 MB.
+
+A `.fig` file is binary and cannot be merged, so only one open branch may change `design/Tripix.fig` at a time. Design changes made by the agentic workflow are committed by the orchestrator (see `.claude/WORKFLOW.md`).
