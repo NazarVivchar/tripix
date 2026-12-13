@@ -28,3 +28,21 @@ The designs are OpenPencil `.fig` files kept in `design/`:
 To open one, start the OpenPencil app and use File > Open with the file from this checkout. Open them from `design/`, not from a copy elsewhere, so that saved changes land in the repo. Git LFS is not used: both files are under 50 MB. Use Git LFS only for a design file larger than 50 MB.
 
 A `.fig` file is binary and cannot be merged, so only one open branch may change `design/Tripix.fig` at a time. Design changes made by the agentic workflow are committed by the orchestrator (see `.claude/WORKFLOW.md`).
+
+### Keeping the design file on local variables
+
+`design/Tripix.fig` uses only its own variable collections (`shadcn/ui`, `Spacing`, `Foundations`). Inserting a shadcn component that is new to the file adds a library collection, also named `shadcn/ui`, and binds the component to it.
+
+```bash
+npm run design:fix     # move library bindings to local variables
+npm run design:check   # read only; fails if any binding or collection is not local
+npm run design:test    # tests of the two commands
+```
+
+Both commands work on `design/Tripix.fig`. For another file, pass its path after `--`, such as `npm run design:fix -- path/to/copy.fig`.
+
+**Close the file in OpenPencil before `design:fix`**, and reopen it afterwards: the command cannot tell that the app has it open, and a later save from the app would undo the fix.
+
+`design:fix` maps each library variable to the local `shadcn/ui` variable with the same name, which keeps its values. A variable with no local match is added with the library's Light and Dark values, and the command prints its name. The library collections are then removed. With nothing to fix, the file is not written. If something cannot be mapped, or there is no local `shadcn/ui` collection, the command fails and leaves the file unchanged.
+
+The scripts are in `tools/design/`. They are not an Nx project, so `nx affected` does not run their tests.
