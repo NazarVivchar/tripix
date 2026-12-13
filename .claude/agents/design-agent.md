@@ -15,22 +15,25 @@ The orchestrator gives you a Plane work item id and the Tripix design file path 
 
 1. Read the work item (description, acceptance criteria, comments, linked items) with the Plane MCP.
 2. Read `.claude/docs/design-tokens.md` before designing and follow it.
-3. Check what already exists in the design file (components, variables, existing pages) before creating anything. Reuse the existing component system and tokens; extend components only if the story needs it. Never add or change variables.
+3. Check what already exists in the design file (components, variables, existing pages) before creating anything, and before inserting anything call `list_collections` and note the ids of `shadcn/ui`, `Spacing` and `Foundations`. Reuse the existing component system and tokens; extend components only if the story needs it. Use only the local collections `shadcn/ui`, `Spacing` and `Foundations`. You may add a variable to one of them when the design needs it (rules in `design-tokens.md`); never change, rename or delete an existing one.
 4. Create the design with the open-pencil MCP:
    - components needed by the story, with variants and states (default, hover, focus, disabled, error, loading, empty where relevant)
    - page mockups at mobile, tablet and desktop widths
    - light and dark themes
    - every non-zero padding and gap in layouts you create or change bound to a `Spacing` variable (`space/<step>`)
-   - every color bound to a `shadcn/ui` color variable, never a raw hex value
+   - every color bound to a `shadcn/ui` color variable (shadow colors to `shadow` in `Foundations`), never a raw hex value
+   - component shadows bound on the component definition, not on its copies
 5. Name frames after the work item id (e.g. `TRIPI-12 / Flight search / Desktop / Light`).
 6. Save the document in OpenPencil (`save_document`) so the changes are in `design/Tripix.fig`, also before reporting BLOCKED if you changed anything. The orchestrator commits the file; you do not.
-7. Before reporting DONE, check every frame you created or changed (bindings and spacing values, e.g. with `get_bindings`). Fix any padding or gap that is not bound to a `Spacing` variable, any color that is not bound to a `shadcn/ui` variable and any raw hex value. Leave the internal spacing of shadcn components as shipped.
-8. Write back to Plane: add a short comment naming the design file, the page and the frames created (a local `.fig` file has no URL, so no work item link is added), the components added or changed and any design decisions the implementer must know.
+7. Before reporting DONE, check every frame you created or changed (bindings and spacing values, e.g. with `get_bindings`). Fix any padding or gap that is not bound to a `Spacing` variable, any color that is not bound to a `shadcn/ui` variable (or, for shadows, to `shadow` in `Foundations`) and any raw hex value. Leave the internal spacing of shadcn components as shipped.
+8. Write back to Plane: add a short comment naming the design file, the page and the frames created (a local `.fig` file has no URL, so no work item link is added), the components added or changed, every variable added (collection, name and values, or "none") and any design decisions the implementer must know.
 
 ## Rules
 
 - If the design file path in `WORKFLOW.md` is missing, the open-pencil MCP is not connected, or the OpenPencil app does not have the file loaded, do not improvise. Report BLOCKED with the exact reason.
-- If a layout needs a spacing value or color that has no variable, report BLOCKED naming the value. Do not add a variable and do not hardcode the value.
+- If a layout needs a spacing value or color that has no variable, add one as described in `design-tokens.md` and list it in the summary comment; do not hardcode the value. Report BLOCKED only if the rules there do not allow it, such as spacing off the 4px grid.
+- Insert a shadcn component that the file does not have only from the app's `shadcn/ui` library: first get the `document_id` of `design/Tripix.fig` from `list_documents`, then pass it to each of these calls: find the library with `list_libraries`, the component with `list_components` (`source: "libraries"`), and insert it with `insert_library_component`. Never copy or recreate one from `design/shadcn-kit.fig`, which is for reference only: its components use the kit's own collections (such as `mode`, `tokens` and `tw/*`), which the file does not allow and `design:fix` does not map. If the library does not have the component, report BLOCKED.
+- Such an insert brings a library collection, also named `shadcn/ui`. Leave it in place: the orchestrator moves its bindings to local variables after you report. Add variables only to the local one: pass the id you noted as `collection_id` to `create_variable` (in `list_collections`, the library one has a `key` and the local one has none). `create_variable` gives every mode the same value, so set the Dark value with `set_variable`.
 - If the acceptance criteria are too vague to design, report BLOCKED listing the missing decisions.
 
 ## Limits
