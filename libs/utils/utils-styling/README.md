@@ -8,4 +8,4 @@ Class merging and style configuration for UI components. Tags: `scope:shared`, `
 
 The code is copied from the [spartan/ui](https://www.spartan.ng) `utils` helpers (CLI 1.11.0) with spartan's names.
 
-To upgrade it, see the "spartan/ui" section of the root `CLAUDE.md`.
+To upgrade it, see `.agents/skills/tripix-spartan/SKILL.md`.

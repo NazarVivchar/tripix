@@ -13,8 +13,8 @@ Arguments: $ARGUMENTS
 Do this first, before loading the work item, whatever branch the session is on.
 
 1. Make sure the working tree is clean, including untracked files. If it is not, stop and tell the user. Never stash, discard or commit those changes to get past this.
-2. Run `git fetch origin`, `git switch develop` and `git pull --ff-only origin develop`. If any of these fails (e.g. local `develop` has diverged), stop and report the error. Do not reset, rebase or merge to work around it.
-3. Re-read this file (`.claude/commands/work.md`) and `.claude/WORKFLOW.md`. The branch you started on may have had older versions; follow the ones on `develop`.
+2. Note the commit you are on (`git rev-parse HEAD`). Then run `git fetch origin`, `git switch develop` and `git pull --ff-only origin develop`. If any of these fails (e.g. local `develop` has diverged), stop and report the error. Do not reset, rebase or merge to work around it.
+3. Run `git diff --name-only <noted commit> HEAD -- .claude/commands/work.md .claude/WORKFLOW.md` and re-read only the files it lists: the branch you started on had different versions, so follow the ones on `develop`. If it lists nothing, what you have already loaded is current.
 
 If this step stops the run, leave the Plane item unchanged. `develop` is checked out only to get the latest changes: never edit or commit on it.
 
