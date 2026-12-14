@@ -18,6 +18,11 @@
           {
             "glob": "**/*",
             "input": "apps/tripix/public"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "node_modules/@fontsource-variable/geist",
+            "output": "licenses/geist"
           }
         ],
         "styles": ["apps/tripix/src/styles.css"]
