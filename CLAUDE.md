@@ -213,4 +213,4 @@ These steps have not been tried on a real upgrade, and no migration has been ver
 
 ### Theming
 
-Tailwind CSS v4 is configured in `.postcssrc.json`. The theme is `neutral`, defined as CSS variables in `apps/tripix/src/styles.css`. Use the token utilities (`bg-background`, `text-primary`, ...) so components follow the theme. Dark mode is the `dark` class on `<html>`, toggled by the `Theme` service (`apps/tripix/src/app/theme.ts`).
+Tailwind CSS v4 is configured in `.postcssrc.json`. The theme is the Tripix theme from `design/Tripix.fig`, defined as CSS variables in `apps/tripix/src/styles.css`. Use the token utilities (`bg-background`, `text-primary`, ...) so components follow the theme. Dark mode is the `dark` class on `<html>`, toggled by the `Theme` service (`apps/tripix/src/app/theme.ts`).
