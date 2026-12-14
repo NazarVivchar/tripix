@@ -8,4 +8,4 @@ Button-family components. Tags: `scope:shared`, `type:ui`. Import from `@tripix/
 
 The code is copied from [spartan/ui](https://www.spartan.ng) (CLI 1.11.0, style `nova`) with spartan's names. Only the helm import paths differ.
 
-To add or upgrade components, see the "spartan/ui" section of the root `CLAUDE.md`.
+To add or upgrade components, see `.agents/skills/tripix-spartan/SKILL.md`.
