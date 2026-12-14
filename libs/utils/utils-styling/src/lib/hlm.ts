@@ -1,21 +1,23 @@
 import { brnClasses, type BrnClassesOptions } from '@spartan-ng/brain/core';
-import { type ClassValue, cn } from 'cn';
+import type { ClassValue } from 'cn';
+import { createCn } from 'cn/config';
 
 /**
  * Merges class values and resolves Tailwind CSS conflicts.
  *
- * To customize the merge (e.g. register custom theme values), create your own instance:
- *
- * @example
- * ```ts
- * import { createCn } from 'cn/config';
- *
- * export const hlm = createCn({
- *   extend: { classGroups: { 'font-size': [{ text: ['hero'] }] } },
- * });
- * ```
+ * Our text sizes named in pixels (`text-12.8px`, defined in the app's
+ * `styles.css`) are registered as font sizes. Without this they are read as
+ * text colors, and merging removes the real color.
  */
-export const hlm = cn;
+export const hlm = createCn({
+  extend: {
+    classGroups: {
+      'font-size': [
+        { text: [(value: string) => /^\d+(\.\d+)?px$/.test(value)] },
+      ],
+    },
+  },
+});
 
 /**
  * This function dynamically adds and removes classes for a given element without requiring
