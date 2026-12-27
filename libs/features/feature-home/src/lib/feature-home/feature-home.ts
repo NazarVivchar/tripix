@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
+import { HomeHero } from '../home-hero/home-hero';
 
-/** The "Home" page. It is an empty placeholder for now. */
+/** The "Home" page. It has the hero section so far. */
 @Component({
   selector: 'tpx-feature-home',
-  template: '',
+  imports: [HomeHero],
+  template: '<tpx-home-hero />',
 })
 export class FeatureHome {}
