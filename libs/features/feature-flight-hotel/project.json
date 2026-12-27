@@ -1,0 +1,10 @@
+{
+  "name": "feature-flight-hotel",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/feature-flight-hotel/src",
+  "prefix": "tpx",
+  "projectType": "library",
+  "tags": ["scope:tripix", "type:feature"],
+  "// targets": "to see all targets run: nx show project feature-flight-hotel --web",
+  "targets": {}
+}

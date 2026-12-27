@@ -15,7 +15,21 @@
     "skipDefaultLibCheck": true,
     "paths": {
       "@tripix/ui-buttons": ["./libs/ui/ui-buttons/src/index.ts"],
-      "@tripix/utils-styling": ["./libs/utils/utils-styling/src/index.ts"]
+      "@tripix/utils-styling": ["./libs/utils/utils-styling/src/index.ts"],
+      "@tripix/feature-layout": ["./libs/features/feature-layout/src/index.ts"],
+      "@tripix/feature-home": ["./libs/features/feature-home/src/index.ts"],
+      "@tripix/feature-flights": [
+        "./libs/features/feature-flights/src/index.ts"
+      ],
+      "@tripix/feature-hotels": ["./libs/features/feature-hotels/src/index.ts"],
+      "@tripix/feature-flight-hotel": [
+        "./libs/features/feature-flight-hotel/src/index.ts"
+      ],
+      "@tripix/feature-trip": ["./libs/features/feature-trip/src/index.ts"],
+      "@tripix/feature-bookings": [
+        "./libs/features/feature-bookings/src/index.ts"
+      ],
+      "@tripix/ui-overlays": ["./libs/ui/ui-overlays/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

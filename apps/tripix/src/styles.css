@@ -7,7 +7,7 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
 /*
- * Colors come from design/Tripix.fig (collections shadcn/ui and Foundations).
+ * Colors come from design/Tripix.fig (collection shadcn/ui).
  * A design name becomes a CSS name by dropping "%" and "|" and joining the
  * words with "-". The preset above registers the standard shadcn colors.
  */
@@ -89,6 +89,11 @@
   --sidebar-border: #d6e4e4;
   --sidebar-ring: #c2410c;
 
+  /* shadcn/ui collection: one shadow color that follows the theme (dark on
+     light, light on dark). Only the scrolled header uses it so far; the sheet
+     keeps Spartan's own shadow. */
+  --shadow: #0a2a2c1a;
+
   /* Variants. A name with two parts is "Light use | Dark use" in the design.
      Those without a :root.dark value follow their base color in both themes. */
   --primary-80: #9a3412cc;
@@ -125,9 +130,6 @@
     var(--foreground) 60%,
     transparent
   );
-
-  /* Foundations collection: one value for both themes. */
-  --shadow: #0a2a2c1a;
 }
 
 :root.dark {
@@ -171,6 +173,8 @@
   --sidebar-accent-foreground: #ffc4a1;
   --sidebar-border: #263d41;
   --sidebar-ring: #fb8b4b;
+
+  --shadow: #ecf5f559;
 
   --primary-80: color-mix(in srgb, var(--primary) 80%, transparent);
   --destructive-10-destructive-20: #e11d4833;

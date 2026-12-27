@@ -1,0 +1,10 @@
+{
+  "name": "feature-hotels",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/feature-hotels/src",
+  "prefix": "tpx",
+  "projectType": "library",
+  "tags": ["scope:tripix", "type:feature"],
+  "// targets": "to see all targets run: nx show project feature-hotels --web",
+  "targets": {}
+}

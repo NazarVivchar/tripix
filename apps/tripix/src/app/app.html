@@ -1,4 +1,11 @@
-<h1>Tripix</h1>
-<button hlmBtn type="button" (click)="theme.toggle()">
+<router-outlet />
+<button
+  hlmBtn
+  variant="outline"
+  size="sm"
+  type="button"
+  class="fixed right-4 bottom-4 z-10"
+  (click)="theme.toggle()"
+>
   Switch to {{ theme.isDark() ? 'light' : 'dark' }} theme
 </button>
