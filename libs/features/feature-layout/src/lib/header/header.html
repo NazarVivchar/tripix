@@ -1,5 +1,6 @@
 <header
-  class="bg-background text-foreground border-border flex h-16 items-center justify-between border-b px-4 lg:px-8"
+  class="bg-background text-foreground shadow-shadow-header sticky top-0 z-40 flex h-16 items-center justify-between px-4 transition-shadow duration-200 motion-reduce:transition-none lg:px-8"
+  [class.shadow-md]="scrolled()"
 >
   <span class="text-base leading-6 font-bold">Tripix</span>
 

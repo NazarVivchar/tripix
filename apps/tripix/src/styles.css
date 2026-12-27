@@ -37,6 +37,7 @@
   --color-foreground-10: var(--foreground-10);
   --color-foreground-60-muted-foreground: var(--foreground-60-muted-foreground);
   --color-shadow: var(--shadow);
+  --color-shadow-header: var(--shadow-header);
 }
 
 :root {
@@ -128,6 +129,9 @@
 
   /* Foundations collection: one value for both themes. */
   --shadow: #0a2a2c1a;
+
+  /* shadcn/ui collection: the shadow under the scrolled header. */
+  --shadow-header: #0a2a2c1a;
 }
 
 :root.dark {
@@ -189,6 +193,7 @@
   --input-50-input-80: #263d41cc;
   --ring-input: var(--input);
   --foreground-60-muted-foreground: var(--muted-foreground);
+  --shadow-header: #00000099;
 }
 
 @layer base {
