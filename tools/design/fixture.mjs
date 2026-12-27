@@ -19,9 +19,10 @@ export const only = (items, what) => {
   if (!item || rest.length > 0) throw new Error(`Expected one ${what}`);
   return item;
 };
+// A variable deleted in OpenPencil stays in the saved file marked `deleted`.
 export const named = (map, name) =>
   only(
-    [...map.values()].filter((item) => item.name === name),
+    [...map.values()].filter((item) => item.name === name && !item.deleted),
     name,
   );
 export const libraryCollection = (graph) =>

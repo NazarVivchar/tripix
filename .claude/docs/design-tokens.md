@@ -6,9 +6,9 @@ Rules for spacing, color and text in the Tripix design file. The design agent re
 
 Use only the file's local variable collections:
 
-- `shadcn/ui` (Light and Dark modes): colors, and the variables shadcn components use.
+- `shadcn/ui` (Light and Dark modes): colors, including the `shadow` color (dark on the light theme, light on the dark theme), and the variables shadcn components use.
 - `Spacing`: layout spacing.
-- `Foundations`: shared values such as the radius steps, the `shadow` color and all text sizes.
+- `Foundations`: shared values that are the same in both themes, such as the radius steps and all text sizes.
 
 Insert shadcn components only from the app's `shadcn/ui` library (`insert_library_component`), never from `design/shadcn-kit.fig`: the kit's components use its own collections (such as `mode`, `tokens` and `tw/*`), which are not allowed here.
 
@@ -25,7 +25,7 @@ Inserting a shadcn component that is new to the file adds a library collection, 
 
 ## Color
 
-- Colors come from the `shadcn/ui` collection (Light and Dark modes). Shadow colors are the exception: bind them to `shadow` in `Foundations`.
+- Colors come from the `shadcn/ui` collection (Light and Dark modes). This includes shadow colors: bind them to `shadow` in `shadcn/ui`, so a shadow follows the theme. Do not use a separate shadow variable for one component.
 - Bind every fill, stroke and effect color to one of these variables. No raw hex values.
 - Bind a component's shadows on the component definition, not on its copies.
 
