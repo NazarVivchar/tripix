@@ -8,7 +8,7 @@ Use only the file's local variable collections:
 
 - `shadcn/ui` (Light and Dark modes): colors, and the variables shadcn components use.
 - `Spacing`: layout spacing.
-- `Foundations`: shared values such as the radius steps and the `shadow` color.
+- `Foundations`: shared values such as the radius steps, the `shadow` color and all text sizes.
 
 Insert shadcn components only from the app's `shadcn/ui` library (`insert_library_component`), never from `design/shadcn-kit.fig`: the kit's components use its own collections (such as `mode`, `tokens` and `tw/*`), which are not allowed here.
 
@@ -33,7 +33,7 @@ Inserting a shadcn component that is new to the file adds a library collection, 
 
 - Text sizes and line heights come only from Tailwind's default scale (`node_modules/tailwindcss/theme.css`). The app defines none of its own, so a design that leaves the scale cannot be built without custom styling.
 - Scale (size / line height, px): `xs` 12/16, `sm` 14/20, `base` 16/24, `lg` 18/28, `xl` 20/28, `2xl` 24/32, `3xl` 30/36, `4xl` 36/40, `5xl` 48/48, `6xl` 60/60, `7xl` 72/72, `8xl` 96/96, `9xl` 128/128.
-- Size variables are named after Tailwind (`text-xs`, `text-sm`, `text-2xl`, ...) with Tailwind's pixel value. All of them live in `Foundations`, and every text layer, including the text inside shadcn components, binds its font size to the `Foundations` variable, not to the `text-*` variables of the `shadcn/ui` collection (those stay as they are and are not used by our layers).
+- Size variables are named after Tailwind (`text-xs`, `text-sm`, `text-2xl`, ...) with Tailwind's pixel value. All of them live in `Foundations`, and every text layer, including the text inside shadcn components, binds its font size to the `Foundations` variable, not to the `text-*` variables of the `shadcn/ui` collection (those stay as they are and are not used by our layers). A shadcn component that is newly inserted arrives with its text bound to the library's `text-*` variables, and `design:fix` would map those to the local `shadcn/ui` ones, so rebind that text to `Foundations` (as an override on each instance text layer) before you report. `npm run design:check` does not catch a missed rebind.
 - Every text layer uses a fixed pixel line height equal to Tailwind's default for its size (see the scale). No percentage or custom line heights.
 - Letter spacing uses Tailwind's steps: `tracking-tight` is -2.5%, `tracking-tighter` -5%, `tracking-wide` 2.5%, `tracking-wider` 5%, `tracking-widest` 10%.
 - Do not use any other size, such as 12.8, 26, 28 or 32px. Pick the nearest scale step, and ask in the story if the choice changes the design.
@@ -45,6 +45,6 @@ If a design needs a value that has no variable, add one to the local collection 
 - Check first that no existing variable fits.
 - A `shadcn/ui` variable gets both a Light and a Dark value.
 - A `Spacing` variable follows the naming and the 4px grid above.
-- A text size variable follows Tailwind's scale and names above. Never add a size outside it.
+- A text size variable goes to `Foundations` and follows Tailwind's scale and names above. Never add a size outside it.
 - Never change, rename or delete an existing variable.
 - List every added variable, with its collection and values, in the summary comment.
