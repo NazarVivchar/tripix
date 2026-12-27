@@ -1,0 +1,101 @@
+name: Deploy
+
+# Publishes the develop build to GitHub Pages, but only after the CI workflow
+# has passed on the same commit. Pull requests and other branches never deploy.
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # Waits for the CI run of this commit (ci.yml) and stops unless it succeeded
+  wait-for-ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          deadline=$((SECONDS + 80 * 60))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            # The newest CI run for this commit. "none" while CI has not started,
+            # "error" after a failed API call (retried on the next round).
+            state=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&branch=develop" \
+              --jq '.workflow_runs | sort_by(.run_number) | last | if . then "\(.status) \(.conclusion)" else "none" end') || state="error"
+            echo "CI for $SHA: $state"
+            case "$state" in
+              "completed success") exit 0 ;;
+              completed*) echo "CI did not succeed, nothing is deployed"; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "Timed out waiting for CI"
+          exit 1
+
+  build:
+    needs: wait-for-ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - run: npm ci
+
+      # The Pages site lives under /tripix/, so the base href is set at build time
+      - run: npx nx build tripix --base-href=/tripix/
+
+      # Pages answers unknown paths with 404.html, so the SPA can handle deep links
+      - run: cp dist/apps/tripix/browser/index.html dist/apps/tripix/browser/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/apps/tripix/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deployment at a time. A queued deployment is replaced by a newer
+    # one, and a running deployment is never cancelled. This is set on the job,
+    # not the workflow, so a run that stops earlier never takes the place of
+    # a queued deployment.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      # Do not let an older commit replace a newer one (a re-run of an old run,
+      # or a slow build): only deploy if this commit is still the tip of develop.
+      - id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tip=$(gh api "repos/$REPO/git/ref/heads/develop" --jq .object.sha)
+          if [ "$tip" = "$SHA" ]; then
+            echo "is_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "develop has moved on to $tip, skipping the deployment of $SHA"
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: deployment
+        if: steps.latest.outputs.is_latest == 'true'
+        uses: actions/deploy-pages@v5
