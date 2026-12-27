@@ -73,7 +73,7 @@ function homeLayers(graph, original = graph) {
       .forEach((child, index) => walk(children[index], child));
   };
   for (const frame of original.nodes.values()) {
-    if (frame.name.startsWith('TRIPI-26 / Home')) {
+    if (frame.name.startsWith('Home v2 /')) {
       walk(graph.getNode(frame.id), frame);
     }
   }
