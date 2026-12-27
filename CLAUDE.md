@@ -67,6 +67,7 @@ spartan/ui is the component library for all Tripix UI. Build from its components
 - **Brain**: unstyled accessible primitives from npm (`@spartan-ng/brain`). Do not edit.
 - **Helm**: styled components copied into this repo, grouped into our libraries:
   - `ui-buttons` (`libs/ui/ui-buttons`): button components. Currently `button`.
+  - `ui-overlays` (`libs/ui/ui-overlays`): overlay components. Currently `sheet`.
   - `utils-styling` (`libs/utils/utils-styling`): spartan's `utils` helpers (`hlm`, `classes`, `provideSpartanHlm`).
 
 The copied code came from spartan CLI **1.11.0**, style **nova**. Update this line when you upgrade. It keeps spartan's code names and filenames. Keep our own changes to it as small as possible, so upgrades stay easy.
