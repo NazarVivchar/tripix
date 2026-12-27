@@ -33,7 +33,7 @@ Inserting a shadcn component that is new to the file adds a library collection, 
 
 - Text sizes and line heights come only from Tailwind's default scale (`node_modules/tailwindcss/theme.css`). The app defines none of its own, so a design that leaves the scale cannot be built without custom styling.
 - Scale (size / line height, px): `xs` 12/16, `sm` 14/20, `base` 16/24, `lg` 18/28, `xl` 20/28, `2xl` 24/32, `3xl` 30/36, `4xl` 36/40, `5xl` 48/48, `6xl` 60/60, `7xl` 72/72, `8xl` 96/96, `9xl` 128/128.
-- Size variables are named after Tailwind (`text-xs`, `text-sm`, `text-2xl`, ...) with Tailwind's pixel value. Bind a text layer's font size to the variable where the file allows it.
+- Size variables are named after Tailwind (`text-xs`, `text-sm`, `text-2xl`, ...) with Tailwind's pixel value. All of them live in `Foundations`, and every text layer, including the text inside shadcn components, binds its font size to the `Foundations` variable, not to the `text-*` variables of the `shadcn/ui` collection (those stay as they are and are not used by our layers).
 - Every text layer uses a fixed pixel line height equal to Tailwind's default for its size (see the scale). No percentage or custom line heights.
 - Letter spacing uses Tailwind's steps: `tracking-tight` is -2.5%, `tracking-tighter` -5%, `tracking-wide` 2.5%, `tracking-wider` 5%, `tracking-widest` 10%.
 - Do not use any other size, such as 12.8, 26, 28 or 32px. Pick the nearest scale step, and ask in the story if the choice changes the design.
