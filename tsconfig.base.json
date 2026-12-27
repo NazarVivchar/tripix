@@ -29,7 +29,9 @@
       "@tripix/feature-bookings": [
         "./libs/features/feature-bookings/src/index.ts"
       ],
-      "@tripix/ui-overlays": ["./libs/ui/ui-overlays/src/index.ts"]
+      "@tripix/ui-overlays": ["./libs/ui/ui-overlays/src/index.ts"],
+      "@tripix/ui-forms": ["./libs/ui/ui-forms/src/index.ts"],
+      "@tripix/ui-cards": ["./libs/ui/ui-cards/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
