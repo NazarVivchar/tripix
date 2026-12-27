@@ -18,6 +18,23 @@ Agents get the spartan MCP server from `.mcp.json` (Claude Code) or `opencode.js
 - `npm run build` - creates a production build in `dist/apps/tripix`.
 - `npm test` - runs the unit tests once.
 
+## Deployment
+
+`.github/workflows/deploy.yml` publishes the app to GitHub Pages at https://nazarvivchar.github.io/tripix/. On each push to `develop` it waits for the `CI` workflow (`ci.yml`) to succeed on that commit, builds with `--base-href=/tripix/` and deploys. Pull requests and other branches never deploy.
+
+It uses `push` plus a job that waits for CI, not a `workflow_run` trigger, because `workflow_run` only fires from the workflow file on the default branch, which is `main`.
+
+One-time setup in the GitHub repository settings:
+
+1. Settings > Pages > Source: GitHub Actions.
+2. Settings > Environments > `github-pages` > Deployment branches and tags: allow `develop`, if it is not already allowed. Otherwise the deploy job is rejected.
+
+Good to know:
+
+- If CI fails and is then re-run green, re-run the Deploy workflow by hand. It does not start again on its own.
+- A green commit is skipped when `develop` has already moved on. After a red tip, nothing deploys until the next green commit.
+- A commit with red CI also shows a red Deploy run.
+
 ## Design files
 
 The designs are OpenPencil `.fig` files kept in `design/`:
