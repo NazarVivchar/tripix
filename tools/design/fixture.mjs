@@ -127,7 +127,7 @@ export async function withInsertedComponent({
   );
   const { componentId } = materializeLibraryAsset(graph, revision, asset.key);
 
-  const home = named(graph.nodes, 'Home');
+  const home = named(graph.nodes, 'Home v2');
   const frame = graph.createNode('FRAME', home.id, {
     name: 'Probe frame',
     width: 200,
@@ -137,7 +137,7 @@ export async function withInsertedComponent({
   const dark = library.modes.find((m) => m.name === 'Dark').modeId;
   graph.updateNode(frame.id, { variableModes: { [library.id]: dark } });
   const instance = graph.createInstance(componentId, frame.id);
-  const darkHome = named(graph.nodes, 'TRIPI-26 / Home / Desktop / Dark');
+  const darkHome = named(graph.nodes, 'Home v2 / Desktop / Dark');
   graph.createInstance(componentId, darkHome.id);
 
   // Overridden on the instance: another library color and a library mode.
