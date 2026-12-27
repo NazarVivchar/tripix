@@ -4,37 +4,55 @@
 >
   <span class="text-base leading-6 font-bold">Tripix</span>
 
-  <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
-    @for (link of links(); track link.path) {
-    <a
-      hlmBtn
-      [variant]="link.active ? 'secondary' : 'ghost'"
-      [routerLink]="link.path"
-      [attr.aria-current]="link.active ? 'page' : null"
-      >{{ link.label }}</a
-    >
-    }
-  </nav>
+  <div class="flex items-center gap-2">
+    <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
+      @for (link of links(); track link.path) {
+      <a
+        hlmBtn
+        [variant]="link.active ? 'secondary' : 'ghost'"
+        [routerLink]="link.path"
+        [attr.aria-current]="link.active ? 'page' : null"
+        >{{ link.label }}</a
+      >
+      }
+    </nav>
 
-  <hlm-sheet #sheet="hlmSheet" side="right" class="lg:hidden">
-    <button hlmSheetTrigger hlmBtn variant="outline">Menu</button>
-    <hlm-sheet-content *hlmSheetPortal="let ctx" class="data-[side=right]:w-80">
-      <hlm-sheet-header>
-        <h2 hlmSheetTitle>Menu</h2>
-      </hlm-sheet-header>
-      <nav aria-label="Main" class="flex flex-col gap-1 px-3 pb-3">
-        @for (link of links(); track link.path) {
-        <a
-          hlmBtn
-          class="w-full"
-          [variant]="link.active ? 'secondary' : 'ghost'"
-          [routerLink]="link.path"
-          [attr.aria-current]="link.active ? 'page' : null"
-          (click)="sheet.close({})"
-          >{{ link.label }}</a
-        >
-        }
-      </nav>
-    </hlm-sheet-content>
-  </hlm-sheet>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      type="button"
+      [attr.aria-label]="
+        theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'
+      "
+      (click)="theme.toggle()"
+    >
+      <ng-icon [name]="theme.isDark() ? 'lucideMoon' : 'lucideSun'" />
+    </button>
+
+    <hlm-sheet #sheet="hlmSheet" side="right" class="lg:hidden">
+      <button hlmSheetTrigger hlmBtn variant="outline">Menu</button>
+      <hlm-sheet-content
+        *hlmSheetPortal="let ctx"
+        class="data-[side=right]:w-80"
+      >
+        <hlm-sheet-header>
+          <h2 hlmSheetTitle>Menu</h2>
+        </hlm-sheet-header>
+        <nav aria-label="Main" class="flex flex-col gap-1 px-3 pb-3">
+          @for (link of links(); track link.path) {
+          <a
+            hlmBtn
+            class="w-full"
+            [variant]="link.active ? 'secondary' : 'ghost'"
+            [routerLink]="link.path"
+            [attr.aria-current]="link.active ? 'page' : null"
+            (click)="sheet.close({})"
+            >{{ link.label }}</a
+          >
+          }
+        </nav>
+      </hlm-sheet-content>
+    </hlm-sheet>
+  </div>
 </header>
