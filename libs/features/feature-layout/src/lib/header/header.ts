@@ -8,15 +8,19 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { provideIcons, NgIcon } from '@ng-icons/core';
+import { lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@tripix/ui-buttons';
 import { HlmSheetImports } from '@tripix/ui-overlays';
 import { filter, map } from 'rxjs';
 import { NAV_LINKS, isNavLinkActive } from '../nav-links';
+import { Theme } from '../theme/theme';
 
 /**
- * The app header: the logo and the main navigation. From 1024px (`lg`) the
- * links sit in a row. Below that a Menu button opens them in a sheet.
+ * The app header: the logo, the main navigation and the theme toggle. From
+ * 1024px (`lg`) the links sit in a row. Below that a Menu button opens them in
+ * a sheet. The toggle stays in the header at every width.
  *
  * It sticks to the top of the viewport and shows a shadow while the page is
  * scrolled down. The host is `display: contents` so the header sticks within
@@ -24,7 +28,8 @@ import { NAV_LINKS, isNavLinkActive } from '../nav-links';
  */
 @Component({
   selector: 'tpx-header',
-  imports: [RouterLink, HlmButtonImports, HlmSheetImports],
+  imports: [RouterLink, NgIcon, HlmButtonImports, HlmSheetImports],
+  providers: [provideIcons({ lucideSun, lucideMoon })],
   templateUrl: './header.html',
   host: { class: 'contents' },
 })
@@ -32,6 +37,7 @@ export class Header {
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly theme = inject(Theme);
 
   /** True while the page is scrolled down, so the header shows a shadow. */
   protected readonly scrolled = signal(false);

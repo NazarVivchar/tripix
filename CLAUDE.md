@@ -104,4 +104,4 @@ Invoke the `tripix-spartan` skill (`.agents/skills/tripix-spartan/SKILL.md`) bef
 
 ### Theming
 
-Tailwind CSS v4 is configured in `.postcssrc.json`. The theme is the Tripix theme from `design/Tripix.fig`, defined as CSS variables in `apps/tripix/src/styles.css`. Use the token utilities (`bg-background`, `text-primary`, ...) so components follow the theme. Dark mode is the `dark` class on `<html>`, toggled by the `Theme` service (`apps/tripix/src/app/theme.ts`).
+Tailwind CSS v4 is configured in `.postcssrc.json`. The theme is the Tripix theme from `design/Tripix.fig`, defined as CSS variables in `apps/tripix/src/styles.css`. Use the token utilities (`bg-background`, `text-primary`, ...) so components follow the theme. Dark mode is the `dark` class on `<html>`, toggled by the `Theme` service (`libs/features/feature-layout/src/lib/theme/theme.ts`). It starts in the browser's `prefers-color-scheme`; `apps/tripix/src/index.html` applies that class before the first paint.
