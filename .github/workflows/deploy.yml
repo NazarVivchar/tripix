@@ -1,48 +1,35 @@
 name: Deploy
 
-# Publishes the develop build to GitHub Pages, but only after the CI workflow
-# has passed on the same commit. Pull requests and other branches never deploy.
+# Publishes the develop build to GitHub Pages. It first runs the CI workflow
+# (ci.yml) on the pushed commit and deploys only if that passes. ci.yml does not
+# run on pushes to develop by itself, so CI runs once per push. Pull requests
+# and other branches never deploy.
 on:
   push:
     branches:
       - develop
 
+# Default for every job; each job below sets the permissions it needs
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
-  # Waits for the CI run of this commit (ci.yml) and stops unless it succeeded
-  wait-for-ci:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          deadline=$((SECONDS + 80 * 60))
-          while [ "$SECONDS" -lt "$deadline" ]; do
-            # The newest CI run for this commit. "none" while CI has not started,
-            # "error" after a failed API call (retried on the next round).
-            state=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&branch=develop" \
-              --jq '.workflow_runs | sort_by(.run_number) | last | if . then "\(.status) \(.conclusion)" else "none" end') || state="error"
-            echo "CI for $SHA: $state"
-            case "$state" in
-              "completed success") exit 0 ;;
-              completed*) echo "CI did not succeed, nothing is deployed"; exit 1 ;;
-            esac
-            sleep 30
-          done
-          echo "Timed out waiting for CI"
-          exit 1
+  # A called workflow cannot have more permissions than its caller grants,
+  # and ci.yml asks for these two
+  ci:
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/ci.yml
 
   build:
-    needs: wait-for-ci
+    needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # configure-pages reads the Pages site settings
+    permissions:
+      contents: read
+      pages: write
     steps:
       - uses: actions/checkout@v5
 
@@ -69,6 +56,10 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -81,7 +72,7 @@ jobs:
       cancel-in-progress: false
     steps:
       # Do not let an older commit replace a newer one (a re-run of an old run,
-      # or a slow build): only deploy if this commit is still the tip of develop.
+      # or a slow CI or build): only deploy if this commit is still the tip of develop.
       - id: latest
         env:
           GH_TOKEN: ${{ github.token }}
