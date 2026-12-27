@@ -18,6 +18,24 @@ Agents get the spartan MCP server from `.mcp.json` (Claude Code) or `opencode.js
 - `npm run build` - creates a production build in `dist/apps/tripix`.
 - `npm test` - runs the unit tests once.
 
+## Deployment
+
+`.github/workflows/deploy.yml` publishes the app to GitHub Pages at https://nazarvivchar.github.io/tripix/. On each push to `develop` it first runs the CI checks by calling `ci.yml` as a reusable workflow. Only if CI passes does it build with `--base-href=/tripix/` and deploy. Pull requests and other branches never deploy, and `main` is not deployed.
+
+`ci.yml` no longer triggers on pushes to `develop`, so CI runs once per push there (through the deploy workflow). Pull requests to `main` or `develop` and pushes to `main` still run `ci.yml` on their own.
+
+One-time setup in the GitHub repository settings (already done for this repository):
+
+1. Settings > Pages > Source: GitHub Actions.
+2. Settings > Environments > `github-pages` > Deployment branches and tags: allow `develop`, if it is not already allowed. Otherwise the deploy job is rejected.
+
+Good to know:
+
+- A commit with red CI on `develop` shows as a red Deploy run, and nothing is deployed.
+- A green commit is skipped when `develop` has already moved on. After a red tip, nothing deploys until the next green commit.
+
+Suggested repository setting, outside this change: branch protection on `develop` that requires the `ci` check of the CI workflow on pull requests.
+
 ## Design files
 
 The designs are OpenPencil `.fig` files kept in `design/`:

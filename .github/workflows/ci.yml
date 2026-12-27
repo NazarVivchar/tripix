@@ -1,14 +1,15 @@
 name: CI
 
 on:
+  # Pushes to develop run CI through deploy.yml, which calls this workflow
   push:
     branches:
       - main
-      - develop
   pull_request:
     branches:
       - main
       - develop
+  workflow_call:
 
 permissions:
   actions: read
