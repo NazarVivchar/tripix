@@ -19,10 +19,10 @@
   --text-26px: 1.625rem;
   --text-26px--line-height: normal;
   --text-28px: 1.75rem;
-  --text-28px--line-height: 1.15;
+  --text-28px--line-height: calc(32 / 28);
   --text-32px: 2rem;
   --text-32px--line-height: normal;
-  --text-4xl--line-height: 1.15;
+  --text-4xl--line-height: calc(40 / 36);
   --text-56px: 3.5rem;
   --text-56px--line-height: 1.1;
 }
