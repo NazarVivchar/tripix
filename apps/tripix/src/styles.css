@@ -7,28 +7,6 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
 /*
- * Text sizes the design adds to Tailwind's xs, sm, base and 4xl (collection
- * Foundations), in rem so they follow the browser font size. Line heights come
- * from the text layers on the Home page. The 12, 14, 16 and 36px sizes (xs, sm,
- * base and 4xl) need no entry: Tailwind's defaults already give them the
- * design's 16, 20, 24 and 40px line heights. The radius scale needs nothing here:
- * the preset below derives it from --radius, and Tailwind provides xs, none
- * and full.
- */
-@theme {
-  --text-12\.8px: 0.8rem;
-  --text-12\.8px--line-height: 1.5;
-  --text-26px: 1.625rem;
-  --text-26px--line-height: normal;
-  --text-28px: 1.75rem;
-  --text-28px--line-height: calc(32 / 28);
-  --text-32px: 2rem;
-  --text-32px--line-height: normal;
-  --text-56px: 3.5rem;
-  --text-56px--line-height: 1.1;
-}
-
-/*
  * Colors come from design/Tripix.fig (collections shadcn/ui and Foundations).
  * A design name becomes a CSS name by dropping "%" and "|" and joining the
  * words with "-". The preset above registers the standard shadcn colors.

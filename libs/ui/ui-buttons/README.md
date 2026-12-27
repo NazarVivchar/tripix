@@ -11,9 +11,9 @@ The code is copied from [spartan/ui](https://www.spartan.ng) (CLI 1.11.0, style 
 - `default` hover: `bg-primary-80` instead of 80% opacity of `primary`.
 - `destructive` background: `bg-destructive-10-destructive-20` and, on hover, `bg-destructive-20-destructive-30` instead of the opacity modifiers and their `dark:` overrides.
 
-Some classes also differ to use the theme's text sizes and radius from the design. Keep these too:
+Some classes also differ to use Tailwind's default text sizes and the radius from the design. Keep these too:
 
-- `sm` size: `text-12.8px` instead of `text-[0.8rem]`.
+- `sm` size: `text-xs` (12px) instead of `text-[0.8rem]`, so the app has no custom text size.
 - `xs`, `sm`, `icon-xs` and `icon-sm` sizes: `rounded-md` instead of `rounded-[min(var(--radius-md),...)]`.
 
 To add or upgrade components, see `.agents/skills/tripix-spartan/SKILL.md`.
